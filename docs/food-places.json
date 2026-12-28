@@ -1,0 +1,93 @@
+[
+  {
+    "id": "for-you-espresso",
+    "name": "For you espresso 為你·煮咖啡",
+    "category": "咖啡廳",
+    "city": "台南市",
+    "address": "台南市東區長榮路三段66巷62-1號",
+    "lat": 22.99351,
+    "lon": 120.22317,
+    "link": "https://www.google.com/maps/search/?api=1&query=For+you+espresso+台南&query_place_id=ChIJyXLzbZR2bjQRxhXiCn2V8M4",
+    "post": "https://www.threads.com/share/EMAR8wPGM",
+    "description": "咖啡、甜點與輕食。"
+  },
+  {
+    "id": "partea-fun",
+    "name": "打茶趣",
+    "category": "茶館",
+    "city": "台南市",
+    "address": "台南市歸仁區智慧綠能大道二段500巷20號",
+    "lat": 22.93665,
+    "lon": 120.28521,
+    "link": "https://www.google.com/maps/search/?api=1&query=打茶趣+台南&query_place_id=ChIJxyldQABzbjQRAkMwpZuu5MQ",
+    "post": "https://www.threads.com/share/BpW9EP4u_O",
+    "description": "戶外圍爐煮茶與茶點。"
+  },
+  {
+    "id": "la-belle-maison",
+    "name": "La Belle Maison Cafe 法國鬍子",
+    "category": "甜點咖啡",
+    "city": "台南市",
+    "address": "台南市安平區中興街6巷1號",
+    "lat": 23.00137,
+    "lon": 120.16419,
+    "link": "https://www.google.com/maps/search/?api=1&query=法國鬍子+台南&query_place_id=ChIJ0xwGVRx2bjQRtTjPvfDLx_0",
+    "post": "https://www.threads.com/share/ENParhBa8",
+    "description": "法式手作甜點與咖啡。"
+  },
+  {
+    "id": "scoopy-hill",
+    "name": "酥山院 Scoopy Hill",
+    "category": "冰品",
+    "city": "台南市",
+    "address": "台南市中西區永福路二段227巷6號",
+    "lat": 22.99633,
+    "lon": 120.20201,
+    "link": "https://www.google.com/maps/search/?api=1&query=酥山院+台南&query_place_id=ChIJccaKfAB3bjQRYFp-DLr98YA",
+    "description": "義式冰淇淋小店。"
+  },
+  {
+    "id": "island-kakigori",
+    "name": "小島飲刨",
+    "category": "冰品",
+    "city": "台南市",
+    "address": "台南市安平區運河路47號",
+    "lat": 22.99823,
+    "lon": 120.16062,
+    "link": "https://www.google.com/maps/search/?api=1&query=小島飲刨&query_place_id=ChIJbZnncW53bjQRDVBWFEaZ7KQ",
+    "description": "日式刨冰與甜點。"
+  },
+  {
+    "id": "jiji-cafe",
+    "name": "己己咖啡",
+    "category": "咖啡廳",
+    "city": "台南市",
+    "address": "台南市東區光明街175巷4號",
+    "lat": 22.99693,
+    "lon": 120.2288,
+    "link": "https://www.google.com/maps/search/?api=1&query=己己咖啡&query_place_id=ChIJ36SXYwB3bjQRX1h6l9RU7IU",
+    "description": "老宅咖啡、法式薄餅及早午餐。"
+  },
+  {
+    "id": "134-witches",
+    "name": "134巷內的女巫’s",
+    "category": "早午餐",
+    "city": "台南市",
+    "address": "台南市東區東寧路134巷61-2號",
+    "lat": 22.99061,
+    "lon": 120.22319,
+    "link": "https://www.google.com/maps/search/?api=1&query=134巷內的女巫&query_place_id=ChIJjee2uZZ2bjQRYq52cevF3dQ",
+    "description": "巷弄早午餐及咖啡。"
+  },
+  {
+    "id": "walami",
+    "name": "Walami 瓦拉米",
+    "category": "餐廳",
+    "city": "台南市",
+    "address": "台南市中西區大德街11-1號",
+    "lat": 22.98978,
+    "lon": 120.1961,
+    "link": "https://www.google.com/maps/search/?api=1&query=Walami+瓦拉米+台南市中西區大德街11-1號",
+    "description": "鍋燒意麵、乾拌麵。"
+  }
+]
