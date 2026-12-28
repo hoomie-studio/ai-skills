@@ -18,3 +18,15 @@
 - 圖說、資料和官方邊界能核對；先看渲染結果，沒有重疊才交件。
 ## 既有規則
 [GitHub 通用規則庫](https://github.com/hoomie-studio/ai-skills)（QGIS、ArcGIS、Python 製圖、學術 Word、提示詞規格化）。依任務選擇對應檔案，最新使用者明確要求優先。
+
+## 新設計先審核
+1. 先理解用途與既有風格；找 2–3 個公開參考，優先有開源授權者。
+2. 看輪廓、配色、字級、層級和可辨識度；記下來源、採用元素、授權限制。
+3. 讓使用者看參考與選方向，確認後才實作。不把局部參考擴大到整站。
+4. 實際驗收畫面與功能；失敗方案留下原因，不重複試錯。
+
+**案例：美食地圖**
+- [Lee Martin 的西部地圖](https://www.leemartin.com/new-western-map/)：採黑圓底、白色簡明圖示，不直接搬原有素材。宵夜用月亮，其餘以餐點或類別辨識。
+- [Overworld Maps](https://overworld.thealgothrim.com/)：真實道路遊戲風格；程式可閱讀、未授權重用，僅作視覺參考。
+- [OpenFreeMap Positron](https://openfreemap.org/quick_start/)：淺灰免金鑰向量風格；測試環境向量相容性不足，改用現有 OSM 圖磚淡灰化，保留地標及清單功能。
+- [復古視窗參考](https://www.pinterest.com/pin/1095782153120174074/)：方角、細框、經典按鍵；只參考介面樣式，不直接照搬內容。
