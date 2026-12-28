@@ -28,12 +28,12 @@
 **案例：美食地圖**
 - [Lee Martin 的西部地圖](https://www.leemartin.com/new-western-map/)：採黑圓底、白色簡明圖示，不直接搬原有素材。宵夜用月亮，其餘以餐點或類別辨識。
 - [Overworld Maps](https://overworld.thealgothrim.com/)：真實道路遊戲風格；程式可閱讀、未授權重用，僅作視覺參考。
-- [OpenFreeMap Positron](https://openfreemap.org/quick_start/)：淺灰免金鑰向量風格；測試環境向量相容性不足，改用現有 OSM 圖磚淡灰化，保留地標及清單功能。
+- [OpenFreeMap Positron](https://openfreemap.org/quick_start/)：淺灰免金鑰向量風格；先前 WebGL 向量相容性不足；OSM 灰階濾鏡為過渡版。後依 Esri Gray Canvas 淺／深底圖參考，改用 Leaflet＋[Protomaps Canvas](https://docs.protomaps.com/basemaps/leaflet) 與[免金鑰圖磚服務](https://tiles.jasontally.com/en/)，真正繪製道路、灰色建物、低彩公園及繁中標籤；OSM 作備援。
 - [復古視窗參考](https://www.pinterest.com/pin/1095782153120174074/)：方角、細框、經典按鍵；只參考介面樣式，不直接照搬內容。
 
 ## 電影海報設計案例：深夜供養（Midnight Snack）
 
-來源：[Mor0hcy_｜畢業電影海報系列](https://www.instagram.com/reel/DgiJdaBMr7u/)；London College of Communication, UAL 的 MAVFX 畢業展。作者註明參考王家衛電影美術方向，非商業用途。以下為逐幀截圖觀察後整理的設計方法，原作品不重新上傳。
+來源：[Mor0hcy_｜畢業電影海報系列](https://www.instagram.com/reel/DgiJdaBMr7u/)；London College of Communication, UAL 的 MAVFX 畢業展。作者註明參考王家衛電影美術方向，非商業用途。以下為逐幀截圖觀察後整理的設計方法。[網頁圖文筆記（七張低解析影格節錄）](https://hoomie-studio.github.io/ai-skills/#rule-14)；作品權利歸原作者，截圖只供非商業設計評論。
 
 | 影片時間（約） | 觀察到的構圖與設計 | 可重用方法 |
 |---|---|---|
