@@ -5,6 +5,8 @@ tags: [未來SKILL, 架構圖, QGIS, ArcGISPro, Python, Word, Prompt]
 
 # 未來作業與專案通用 Skill 總架構圖
 
+**[AI 通用規則網站（GitHub Pages）](https://hoomie-studio.github.io/ai-skills/)**
+
 本資料夾（`notes/06_未來SKILL/`）整理了一套**不綁定特定研究區（不限臺灣）與不綁定特定分析工具**的標準化工作流。未來無論是哪個國家、哪種災害或跨領域分析任務，只要直接帶走這個資料夾，就能維持完全一致的製圖品質、程式圖表風格、Word 報告排版與明確任務規格。
 
 ## 整體工作流與 Skill 關聯圖
