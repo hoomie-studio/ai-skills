@@ -137,5 +137,29 @@
     "link": "https://www.google.com/maps/search/?api=1&query=老泰婆餐桌上&query_place_id=ChIJoQjGRgB3bjQRckv9Pa91uQo",
     "post": "https://www.threads.com/share/EJf0UzJGn",
     "description": "森林系泰式私廚，泰奶、酸辣海鮮麵、綠咖哩與火山排骨；全預約制，火山排骨須提前預訂。"
+  },
+  {
+    "id": "suru-warm-soup",
+    "name": "SURU 暖湯食堂",
+    "category": "宵夜",
+    "city": "台南市",
+    "address": "台南市中西區新美街163號",
+    "lat": 22.9979907,
+    "lon": 120.2012875,
+    "link": "https://www.google.com/maps/search/?api=1&query=SURU+暖湯食堂&query_place_id=ChIJ_5UIBs93bjQRSloFa4aPOQs",
+    "post": "https://www.instagram.com/reel/DfkEeFYvhLd/?bqrl=eXZpOW1hY2NxY2Js",
+    "description": "日台復古食堂，關東煮、香菜皮蛋雞湯，營業至凌晨3點。"
+  },
+  {
+    "id": "wen-cuo-seafood",
+    "name": "溫厝｜海產飯湯",
+    "category": "宵夜",
+    "city": "台南市",
+    "address": "台南市北區自強街63號",
+    "lat": 23.0005748,
+    "lon": 120.2027423,
+    "link": "https://maps.app.goo.gl/8wSRuZrifMa9mAjn9?g_st=ac",
+    "post": "https://www.instagram.com/reel/DfkEeFYvhLd/?bqrl=eXZpOW1hY2NxY2Js",
+    "description": "百年老厝深夜食堂，海產意麵、海產飯湯與庭院象棋，貼文介紹營業至凌晨1點。"
   }
 ]
