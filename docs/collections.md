@@ -13,3 +13,9 @@
 - [GOV.TW Accordion](https://govtw.vercel.app/components/accordion.html)：參考清楚、克制的折疊元件與可讀性。
 - [Leaflet 地圖快速開始](https://leafletjs.com/examples-v1/quick-start/)：互動地圖、圖層、標記和圖資署名；用於美食地圖。
 - [Open-Meteo 天氣資料](https://open-meteo.com/en/docs)：免金鑰非商用天氣 API；首頁即時天氣資料來源。
+
+## AI 工作流程
+- [Threads：共享任務板與 AI 管理](https://www.threads.com/share/I0Ovtl5VF)：分派任務、進度、驗收與版本紀錄的管理靈感。
+
+## 排版案例
+- [Threads：Kreate Mag 雜誌式對照](https://www.threads.com/share/FS2myu9OD)：同視角前後比較、滿版圖片、黑白反相標籤；適合建模驗收與作品展示。
