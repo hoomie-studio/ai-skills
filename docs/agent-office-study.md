@@ -14,7 +14,7 @@
 | [Agent Office 3D](https://github.com/vitormenoli/agent-office-3d) | MIT | 支援第一人稱巡視、角色視角、即時狀態及瀏覽器 Demo；實況由 Claude Code 事件提供。 |
 | [The Roving Office](https://github.com/atlassian-labs/roving-office) | Apache 2.0（程式碼） | 等角視角與角色動作；以不同 Agent 的事件更新工作室。商標素材另有授權限制。 |
 
-[Agent Office 3D Demo](https://vitormenoli.github.io/agent-office-3d/) · [Roving Office Demo](https://therovingoffice.com/)
+[Agent Office 3D Demo](https://vitormenoli.github.io/agent-office-3d/) · [Roving Office Demo](https://therovingoffice.com/office/TEST-0000)
 
 ## 未來設計原則
 | 元素 | 做法 |
