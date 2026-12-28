@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI 通用規則</title><style>
+*{box-sizing:border-box}html{font-size:16px}body{margin:0;color:#111;background:#fff;font-family:Arial,"Microsoft JhengHei",sans-serif;line-height:1.55}a{color:#000080;text-decoration:underline}a:visited{color:#551a8b}header{background:#e4e4e4;font-size:20px;font-weight:bold;padding:9px 15px;border-bottom:1px solid #777}nav{width:240px;background:#f3f3f3;border-right:1px solid #999;padding:14px 12px;flex-shrink:0}nav ul{margin:7px 0 10px;padding-left:21px}nav li{margin:6px 0}nav a[aria-current=page]{font-weight:bold}nav strong{font-size:15px} .layout{display:flex;min-height:calc(100vh - 50px)}main{max-width:1020px;padding:20px 26px;flex:1;min-width:0}h1{font-size:24px;margin:0 0 12px}h2{font-size:18px;margin:22px 0 7px}p{margin:7px 0 14px}.source{font-size:14px;border-bottom:1px solid #aaa;padding-bottom:9px}li{margin:3px 0}table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid #999;padding:8px;text-align:left;vertical-align:top}th{background:#ededed}.tabwrap{overflow-x:auto;margin:10px 0}section+section{margin-top:30px;border-top:1px solid #777;padding-top:16px}@media(max-width:700px){.layout{display:block}nav{width:100%;border-right:0;border-bottom:1px solid #999}main{padding:16px 12px}table{min-width:560px}}[hidden]{display:none!important}
+</style></head><body><header>AI 通用規則</header><div class="layout"><nav aria-label="規則目錄"><strong>規則目錄</strong><ul><li><a href="#rule-1" data-section="rule-1">作業流程與 AI 分工</a></li><li><a href="#rule-2" data-section="rule-2">說話與進度回報</a></li><li><a href="#rule-3" data-section="rule-3">學術報告寫作</a></li><li><a href="#rule-4" data-section="rule-4">製圖與視覺呈現</a></li></ul><hr><strong>原始規則</strong><ul><li><a href="https://github.com/hoomie-studio/ai-skills">GitHub 規則庫</a></li></ul></nav><main><section id="rule-1" class="rule"><h1>作業流程與 AI 分工</h1><p class="source"><a href="workflow.md">Markdown 原始檔</a>　<a href="https://github.com/hoomie-studio/ai-skills/blob/main/docs/workflow.md">GitHub 原始檔</a></p><h2>適用範圍</h2>
+<p>課程報告、文獻回顧、資料分析、程式實驗及小組專題。依老師的要求調整，不強套特定研究方法。</p>
+<h2>執行順序</h2>
+<ol>
+<li>學生先讀題目與文獻，用自己的話寫重點及疑問；生字集中查詢。</li>
+<li>AI 核對老師要求與學生理解，重述工作範圍、分工、產物，確認才動工。</li>
+<li>讀組員原稿及既有紀錄，對齊研究區、年份、資料、格式；只改授權範圍。</li>
+<li>找官方資料，核對日期、解析度、欄位、單位、筆數；來源網頁截圖、網址另外留存。</li>
+<li>選最簡單而足夠的分析方法，先做第一版；不要超出作業要求或學生可掌握的程度。</li>
+<li>讀圖、解讀結果、依老師格式整合；驗收數值、圖表、來源及文字。</li>
+<li>每一輪更新 Obsidian 索引及獨立編號紀錄；保留原始資料、程式、筆記，只留最後確認的報告版本，舊報告可移除。</li>
+</ol>
+<h2>Agent 監督</h2>
+<p>協調者 負責規格、分工、驗收及回報；學生決定方向。每輪指令簡單、範圍明確，做完檢查再推下一步；有卡點就處理，不能停在已派工或半成品。使用者要先討論時先停。</p>
+<h2>案例：離岸風電海洋環境</h2>
+<div class="tabwrap"><table><thead><tr><th>階段</th><th>作法及決定</th></tr></thead><tbody><tr><td>對齊需求</td><td>負責 SST、葉綠素；沿用組員 2017–2024 分期。</td></tr><tr><td>資料準備</td><td>官方衛星格網資料，來源截圖；移除缺值，不補值。</td></tr><tr><td>分析</td><td>先月平均、三期空間圖，後補簡單年度 Welch t-test。</td></tr><tr><td>報告</td><td>時間圖與空間圖互相支撐，解讀而非只列數值。</td></tr><tr><td>驗收交付</td><td>保留組員原文、兩圖一表；只改指定章節、核對引用；使用者命名的最終版保留。</td></tr></tbody></table></div><h2>每輪紀錄</h2>
+<p>日期、第 N 次、需求、做了什麼、為什麼、結果與驗收、下一步。別覆蓋舊對話筆記。</p>
+</section>
+<section id="rule-2" class="rule"><h1>說話與進度回報</h1><p class="source"><a href="communication.md">Markdown 原始檔</a>　<a href="https://github.com/hoomie-studio/ai-skills/blob/main/docs/communication.md">GitHub 原始檔</a></p><h2>原則</h2>
+<ul>
+<li>繁體中文，直接、自然、像熟人說話。先講答案，補必要的原因。</li>
+<li>不用先防禦、猜測反駁、套話、客服式說詞或過度可愛。</li>
+<li>不堆技術細節；解釋以第一性原理、實際例子為主，再補必要術語。</li>
+<li>進度用「完成什麼／結果／下一步」；沒有成品不要說已經完成。</li>
+<li>重視真正交付：已存本機不等於已回傳，傳送成功才說已傳。</li>
+</ul>
+<h2>簡短對照</h2>
+<div class="tabwrap"><table><thead><tr><th>未調整</th><th>調整後</th><th>規則</th></tr></thead><tbody><tr><td>我先跟你說明一下目前所面臨的狀況……</td><td>資料下載完成，正在畫圖。</td><td>結果先講。</td></tr><tr><td>對於這個問題，我們不能籠統宣稱……</td><td>參考作者的架構，分析研究區外海的海況變化。</td><td>正面直接表達。</td></tr><tr><td>已經完成，應該已經傳給你。</td><td>Word 已存好；我正在傳檔。</td><td>區分進度和交付。</td></tr></tbody></table></div><h2>回報模板</h2>
+<ul>
+<li>完成：下載資料、核對數量。</li>
+<li>結果：有效紀錄 已核對。</li>
+<li>下一步：製作第一版時間圖。</li>
+</ul>
+</section>
+<section id="rule-3" class="rule"><h1>學術報告寫作</h1><p class="source"><a href="academic-writing.md">Markdown 原始檔</a>　<a href="https://github.com/hoomie-studio/ai-skills/blob/main/docs/academic-writing.md">GitHub 原始檔</a></p><h2>原則</h2>
+<ul>
+<li>正式、自然、通順；常見學術英文詞彙，中高級程度可順讀。不刻意追求難字或長句。</li>
+<li>先說結果再解讀，不先鋪一堆防禦句；不要硬拆成零碎短句。已核定句型只調整詞彙。</li>
+<li>研究目的：背景、問題、為何用這些指標與方法。</li>
+<li>資料方法：資料來源、年份、解析度、欄位與筆數、清理依據、是否補值、操作流程。API 端點及版本等細節留在紀錄。</li>
+<li>結果與討論：先看真實圖，從問題、觀察、證據、可能意義串起段落。兩張圖各有功能；末段小結。結果不顯著可以推測影響有限，但保持證據尺度。</li>
+<li>依老師及組員版式，APA 引用一致。其他組員文字不擅改。</li>
+</ul>
+<h2>實際短句對照</h2>
+<div class="tabwrap"><table><thead><tr><th>調整前</th><th>調整後</th><th>原則</th></tr></thead><tbody><tr><td>For monthly regional series, valid sea surface temperature cells were averaged daily and then averaged by month...</td><td>Daily SST values were averaged across valid grid cells and then by month.</td><td>方法照操作順序。</td></tr><tr><td>Because 2024 currently represents a single-year operation sample...</td><td>Chlorophyll-a returned to a level similar to the pre-construction mean in 2024.</td><td>直接講結果。</td></tr><tr><td>Three-period means stayed close at 1.27, 1.23, and 1.29 mg/m³.</td><td>These results suggest that construction had a limited impact on regional marine conditions.</td><td>結合季節圖與檢定，回答問題。</td></tr><tr><td>The lower row of Figure 5 shows higher concentrations nearshore...</td><td>This spatial pattern may be associated with river nutrient inputs and seasonal water mixing.</td><td>接續解釋現象可能意義。</td></tr><tr><td>Observation values were read from both datasets.</td><td>Observation values were extracted from both datasets.</td><td>不改句型，只換精確的常見學術詞。</td></tr></tbody></table></div><h2>驗收</h2>
+<ul>
+<li>是否回扣老師問題而非只有資料？</li>
+<li>是否真的讀圖？每段是否接續上一段？</li>
+<li>是否有小結、引用與可支持的推估？</li>
+<li>句子是否自然、無冗長防禦句？</li>
+</ul>
+</section>
+<section id="rule-4" class="rule"><h1>製圖與視覺呈現</h1><p class="source"><a href="figures.md">Markdown 原始檔</a>　<a href="https://github.com/hoomie-studio/ai-skills/blob/main/docs/figures.md">GitHub 原始檔</a></p><h2>固定報告圖規格</h2>
+<div class="tabwrap"><table><thead><tr><th>元素</th><th>標準</th></tr></thead><tbody><tr><td>畫布</td><td>寬 16 cm、高 12 cm；300 DPI（1890 × 1417 px）</td></tr><tr><td>字體</td><td>全圖 Arial 10 pt，含面板標題、軸標籤、刻度、圖例、註記及地名；面板標題可粗體。</td></tr><tr><td>背景</td><td>純白；無陰影、漸層、裝飾性外框與多餘大標題。</td></tr><tr><td>折線</td><td>月平均深灰 #2C3E50；各期平均及分期界線用細灰虛線 #7F8C8D。</td></tr><tr><td>重點</td><td>橘紅 #D9480F 只標關鍵高值；一般註記黑色。</td></tr><tr><td>空間圖</td><td>同指標跨期共用色階與經緯框；官方行政區界、不猜邊界；其他陸地中性灰、缺值斜線網底。</td></tr><tr><td>標示</td><td>地名完整、數據有單位；使用引線與留白，避免重疊，圖例清楚。</td></tr><tr><td>Word</td><td>置中插入，以 16 cm 為預設，組員欄寬或老師規定優先；圖說不分頁。</td></tr></tbody></table></div><h2>案例</h2>
+<p>時間圖：讓讀者從三期分界與折線看出季節起伏，不用彩色時期底色。空間圖：同指標三期共色階，標研究區行政界線與河口，看近岸與外海差異。</p>
+<h2>驗收</h2>
+<ul>
+<li>同類圖大小、文字字級、單位一致，縮到報告實際尺寸仍清楚。</li>
+<li>顏色有分析用途，不以裝飾製造「AI 感」。</li>
+<li>圖說、資料和官方邊界能核對；先看渲染結果，沒有重疊才交件。</li>
+</ul>
+<h2>既有規則</h2>
+<p><a href="https://github.com/hoomie-studio/ai-skills">GitHub 通用規則庫</a>（QGIS、ArcGIS、Python 製圖、學術 Word、提示詞規格化）。依任務選擇對應檔案，最新使用者明確要求優先。</p>
+</section></main></div><script>function select(){const id=/^#rule-[1-4]$/.test(location.hash)?location.hash.slice(1):"rule-1";for(const section of document.querySelectorAll(".rule"))section.hidden=section.id!==id;for(const a of document.querySelectorAll("[data-section]")){if(a.dataset.section===id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}}window.addEventListener("hashchange",select);select();</script></body></html>
