@@ -1,12 +1,15 @@
-# Agent 自主驗收與自動化｜學習心得
+# 如何讓 Agent 自己完成工作？｜Lauren Tan 訪談學習心得
 
-## 核心判斷
-真正的瓶頸是 AI 做完了卻還要人類替它驗收。應先定義成功條件，讓 AI 自己執行、驗證、修正及再次驗證。移轉的是重複檢查，不是人的目標、價值判斷及責任。
+## 背景
+Lauren Tan（@poteto）是開發 Agent 工作流工具 pstack 的工程師。她在與 Colin Matthews 的約 57 分鐘訪談中，回顧自己從緊盯 AI 寫程式，到讓 Agent 自行完成與驗收工作的過程。早期的瓶頸是 AI 自信地判斷錯誤，卻沒有親自測試成果，人類反而花很多時間檢查與返工。她分享過一早起床已有約 20 個 PR 合併的案例，這是她自身的經驗，而不是普遍績效保證。
+
+## 摘要
+核心不是增加 Agent 數量，而是先建立信任。她透過可操作的驗證工具、功能地圖、可測試的 Skills，以及程式化的限制，逐步讓 AI 接手檢查和改錯。人類則從盯著每一步，轉為定義要求、建立品質標準和處理重要決策。
 
 來源：[使用者提供的貼文](https://x.com/guochen622/status/2137125336278093880)、[Lauren Tan × Colin Matthews 原課程及章節](https://maven.com/p/e23d9c/how-cursor-turned-ai-agents-into-better-engineers)、[約57分鐘訪談的自動字幕逐字稿](https://viewrankai.com/tools/youtube-transcript/PcO998TSzIs)、[pstack 官方驗證指南](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/06-verify-and-ship.md)。本筆記以原課程章節、公開完整字幕及官方指南交叉閱讀整理，非聲稱已播放受限制的 X 原影片；時間依字幕版本。
 
-## 1. 學到什麼
-| 時間 | 原理 | 轉成自己的做法 |
+## 1. 作者的核心方法
+| 時間 | 原理 | 方法如何運作 |
 | --- | --- | --- |
 | 05:53–13:22 | 驗證優先＋功能地圖 | 真正操作交付成果，並記錄功能入口與預期結果；不是只檢查檔案有沒有生成。 |
 | 14:50–22:10 | Skills 與評估（Evals） | 把反覆錯誤寫成可重用規則；修改規則後用固定案例測試是否真的改善。 |
