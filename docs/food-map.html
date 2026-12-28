@@ -1,6 +1,87 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>美食地圖</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><style>*{box-sizing:border-box}body{font:15px/1.5 Arial,"Microsoft JhengHei",sans-serif;margin:0;padding:8px 2px;color:#222;background:#fff}button,select,input{font:inherit}button{background:#ccc;border:2px solid;border-color:#fff #777 #777 #fff;border-radius:0;padding:3px 9px;color:#222;cursor:pointer}a{color:#000080}label{display:inline-flex;align-items:center;gap:5px}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:5px 0 12px}.controls input,.controls select{border:1px solid #999;border-radius:0;background:white;padding:4px}#map{height:400px;border:1px solid #aaa;background:#f5f5f5;margin-bottom:10px}.light-gray-tiles{filter:grayscale(1) contrast(.76) brightness(1.18)}.minor{font-size:13px;color:#555}.count{margin:8px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #bbb;padding:7px;text-align:left;vertical-align:middle}th{background:#eee}td.chk{white-space:nowrap}td a{white-space:nowrap}.tabwrap{overflow-x:auto}table{min-width:610px}.retro-food-pin{background:transparent;border:0}.retro-food-pin svg{display:block;overflow:visible}.retro-food-pin:focus-visible{outline:2px dashed #444;outline-offset:2px}@media(max-width:700px){#map{height:360px}.controls{gap:6px}}</style></head><body><div class="controls"><label>類型 <select id="category"><option value="">全部</option></select></label><label>地區 <select id="city"><option value="">全部</option></select></label><label>狀態 <select id="status"><option value="">全部</option><option value="todo">想去</option><option value="done">吃過</option></select></label><input id="search" type="search" placeholder="搜尋店名" aria-label="搜尋店名"><button id="reset" type="button">清除篩選</button></div><div id="map" aria-label="美食收藏地圖"></div><p class="count" id="count">載入店家中…</p><div class="tabwrap"><table><thead><tr><th>吃過</th><th>店家</th><th>類型</th><th>地址</th><th>查看</th></tr></thead><tbody id="rows"></tbody></table></div><p class="minor">勾選紀錄只存於目前瀏覽器，不寫入公開網站。地圖僅標示已核實座標的店家；未核實的店家仍保留在清單。圖示：<a href="https://github.com/google/material-design-icons" target="_blank" rel="noopener">Google Material Icons</a>（<a href="material-icons-license.txt" target="_blank" rel="noopener">Apache 2.0</a>）。</p><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script><script>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>美食地圖</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><style>*{box-sizing:border-box}body{font:15px/1.5 Arial,"Microsoft JhengHei",sans-serif;margin:0;padding:8px 2px;color:#222;background:#fff}button,select,input{font:inherit}button{background:#ccc;border:2px solid;border-color:#fff #777 #777 #fff;border-radius:0;padding:3px 9px;color:#222;cursor:pointer}a{color:#000080}label{display:inline-flex;align-items:center;gap:5px}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:5px 0 12px}.controls input,.controls select{border:1px solid #999;border-radius:0;background:white;padding:4px}#map{height:400px;border:1px solid #aaa;background:#f5f5f5;margin-bottom:10px}.basemap-switch{background:white;border:1px solid #aaa;display:flex;padding:0}.basemap-switch button{border-width:1px;background:#fff;font-size:13px;padding:5px 9px}.basemap-switch button.selected{background:#414141;color:white;border-color:#414141}#basemap-status{font-size:13px;color:#555;margin:0}#basemap-status:empty{display:none}.minor{font-size:13px;color:#555}.count{margin:8px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #bbb;padding:7px;text-align:left;vertical-align:middle}th{background:#eee}td.chk{white-space:nowrap}td a{white-space:nowrap}.tabwrap{overflow-x:auto}table{min-width:610px}.retro-food-pin{background:transparent;border:0}.retro-food-pin svg{display:block;overflow:visible}.retro-food-pin:focus-visible{outline:2px dashed #444;outline-offset:2px}@media(max-width:700px){#map{height:360px}.controls{gap:6px}}</style></head><body><div class="controls"><label>類型 <select id="category"><option value="">全部</option></select></label><label>地區 <select id="city"><option value="">全部</option></select></label><label>狀態 <select id="status"><option value="">全部</option><option value="todo">想去</option><option value="done">吃過</option></select></label><input id="search" type="search" placeholder="搜尋店名" aria-label="搜尋店名"><button id="reset" type="button">清除篩選</button></div><div id="map" aria-label="美食收藏地圖"></div><p id="basemap-status" role="status"></p><p class="count" id="count">載入店家中…</p><div class="tabwrap"><table><thead><tr><th>吃過</th><th>店家</th><th>類型</th><th>地址</th><th>查看</th></tr></thead><tbody id="rows"></tbody></table></div><p class="minor">勾選紀錄只存於目前瀏覽器，不寫入公開網站。地圖僅標示已核實座標的店家；未核實的店家仍保留在清單。圖示：<a href="https://github.com/google/material-design-icons" target="_blank" rel="noopener">Google Material Icons</a>（<a href="material-icons-license.txt" target="_blank" rel="noopener">Apache 2.0</a>）。</p><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script><script src="https://tiles.jasontally.com/vendor/protomaps-leaflet.js"></script><script>
 const key="mira-food-visited-v1";let visited={};try{visited=JSON.parse(localStorage.getItem(key)||"{}")}catch{}let entries=[];let map=null,marks=null;
-if(typeof L!=="undefined"){map=L.map("map").setView([23.0,120.22],12);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,className:"light-gray-tiles",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);marks=L.layerGroup().addTo(map)}else{document.getElementById("map").textContent="地圖暫時無法載入，仍可查看下方清單。"}
+/* Canvas-rendered Protomaps vector basemap. These are independent map
+   styles, not a CSS tint on raster OpenStreetMap. Existing food markers
+   and browser-local visit data stay unchanged. */
+const tileArchive="https://tiles.jasontally.com/basemap.pmtiles";
+const osmCredit='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const protoCredit=osmCredit+' · <a href="https://protomaps.com">Protomaps</a> · <a href="https://tiles.jasontally.com/en/">Tile service</a>';
+let basemap=null, mapStyle="light", styleTimer=0, generation=0;
+function grayPalette(dark){
+ const land=dark?"#353636":"#e6e7e8", land2=dark?"#3a3b3b":"#ebeced",
+       park=dark?"#303b35":"#dce6dd", wood=dark?"#344039":"#dce5dc",
+       road=dark?"#666868":"#ffffff", text=dark?"#dadbdb":"#545758",
+       softText=dark?"#adb1b0":"#666b6b", halo=dark?"#373939":"#f9f9f9",
+       water=dark?"#262d31":"#d5e0e4", building=dark?"#282929":"#c5c9cc";
+ return {
+  background:land,earth:land,park_a:park,park_b:park,hospital:land2,industrial:land2,school:land2,
+  wood_a:wood,wood_b:wood,pedestrian:land2,scrub_a:park,scrub_b:park,glacier:land2,sand:land2,beach:land2,
+  aerodrome:land2,runway:road,water,zoo:park,military:land2,pier:land2,buildings:building,
+  major:road,highway:road,minor_a:road,minor_b:road,minor_service:road,other:road,link:road,
+  railway:dark?"#787c7c":"#a7aaad",boundaries:dark?"#717575":"#b4b9ba",
+  roads_label_minor:softText,roads_label_minor_halo:halo,roads_label_major:text,roads_label_major_halo:halo,
+  ocean_label:softText,subplace_label:text,subplace_label_halo:halo,city_label:text,city_label_halo:halo,
+  state_label:softText,state_label_halo:halo,country_label:text,address_label:softText,address_label_halo:halo,
+  landcover:{grassland:park,barren:land2,urban_area:land,farmland:park,glacier:land2,scrub:park,forest:wood}
+ };
+}
+function styleButtons(active){
+ for(const b of document.querySelectorAll("#basemap-switch button")){
+  b.setAttribute("aria-pressed",String(b.dataset.style===active));
+  b.classList.toggle("selected",b.dataset.style===active);
+ }
+}
+function osmFallback(reason){
+ clearTimeout(styleTimer);
+ if(basemap&&map.hasLayer(basemap))map.removeLayer(basemap);
+ basemap=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:osmCredit}).addTo(map);
+ styleButtons("osm");document.getElementById("basemap-status").textContent=reason||"";
+}
+function tileHasDetail(tile){
+ try{
+  const c=tile.getContext("2d"),p=c.getImageData(0,0,tile.width,tile.height).data,first=[p[0],p[1],p[2],p[3]];
+  for(let i=4;i<p.length;i+=16)if(p[i]!==first[0]||p[i+1]!==first[1]||p[i+2]!==first[2]||p[i+3]!==first[3])return true;
+ }catch{}
+ return false;
+}
+function setBasemap(style){
+ mapStyle=style;const attempt=++generation;clearTimeout(styleTimer);
+ if(basemap&&map.hasLayer(basemap))map.removeLayer(basemap);
+ if(style==="osm"){osmFallback("");return}
+ styleButtons(style);document.getElementById("basemap-status").textContent="";
+ try{
+  if(typeof protomapsL==="undefined")throw Error("renderer unavailable");
+  const palette=grayPalette(style==="dark");
+  const paintRules=protomapsL.paintRules(palette);
+  const buildings=paintRules.find(r=>r.dataLayer==="buildings");
+  if(buildings)buildings.symbolizer=new protomapsL.PolygonSymbolizer({fill:palette.buildings,opacity:.72,stroke:style==="dark"?"#454747":"#d4d8d9",width:z=>z>=16?.45:0});
+  const labelRules=protomapsL.labelRules(palette,"zh-Hant");
+  let hasDetail=false;
+  basemap=protomapsL.leafletLayer({url:tileArchive,paintRules,labelRules,backgroundColor:palette.background,lang:"zh-Hant",maxZoom:19,maxDataZoom:15,attribution:protoCredit});
+  basemap.on("tileload",e=>{
+   if(attempt!==generation)return;
+   if(tileHasDetail(e.tile)){hasDetail=true;clearTimeout(styleTimer)}
+  });
+  basemap.addTo(map);
+  styleTimer=setTimeout(()=>{if(attempt===generation&&!hasDetail)osmFallback("底圖暫時無法載入，已切換到 OpenStreetMap。")},18000);
+ }catch(err){osmFallback("底圖暫時無法載入，已切換到 OpenStreetMap。")}
+}
+if(typeof L!=="undefined"){
+ map=L.map("map").setView([23.0,120.22],12);
+ marks=L.layerGroup().addTo(map);
+ const switcher=L.control({position:"topright"});
+ switcher.onAdd=()=>{
+  const box=L.DomUtil.create("div","basemap-switch");box.id="basemap-switch";
+  for(const [style,name] of [["light","淺色"],["dark","深色"]]){
+   const b=L.DomUtil.create("button","",box);b.type="button";b.dataset.style=style;b.textContent=name;b.setAttribute("aria-pressed","false");
+   b.addEventListener("click",()=>setBasemap(style));
+  }
+  L.DomEvent.disableClickPropagation(box);L.DomEvent.disableScrollPropagation(box);return box;
+ };
+ switcher.addTo(map);
+ setBasemap("light");
+}else{document.getElementById("map").textContent="地圖暫時無法載入，仍可查看下方清單。"}
+
 const controls=["category","city","status","search"];function coordinates(e){return typeof e.lat==="number"&&typeof e.lon==="number"&&Number.isFinite(e.lat)&&Number.isFinite(e.lon)}
 
 /* Material Design Icons (Google), Apache-2.0. SVG paths from google/material-design-icons; rendered with custom colors and our circular blip backing. */
