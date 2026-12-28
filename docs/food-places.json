@@ -89,5 +89,17 @@
     "lon": 120.1961,
     "link": "https://www.google.com/maps/search/?api=1&query=Walami+瓦拉米+台南市中西區大德街11-1號",
     "description": "鍋燒意麵、乾拌麵。"
+  },
+  {
+    "id": "the-alley-no-11",
+    "name": "小巷裡的拾壹號",
+    "category": "早午餐",
+    "city": "台南市",
+    "address": "台南市中西區衛民街143巷11號",
+    "lat": 22.9931188,
+    "lon": 120.2076142,
+    "link": "https://www.google.com/maps/search/?api=1&query=台南小巷裡的拾壹號%20衛民街143巷11號",
+    "post": "https://www.threads.com/share/GDb5tbvI_",
+    "description": "巷弄老宅早午餐，份量豐盛、環境安靜，自家烘焙咖啡。"
   }
 ]
