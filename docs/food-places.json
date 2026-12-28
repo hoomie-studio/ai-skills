@@ -101,5 +101,17 @@
     "link": "https://www.google.com/maps/search/?api=1&query=台南小巷裡的拾壹號%20衛民街143巷11號",
     "post": "https://www.threads.com/share/GDb5tbvI_",
     "description": "巷弄老宅早午餐，份量豐盛、環境安靜，自家烘焙咖啡。"
+  },
+  {
+    "id": "fucheng-9-9",
+    "name": "府城國民中學九年九班",
+    "category": "宵夜",
+    "city": "台南市",
+    "address": "台南市中西區南美里中正路131巷13號",
+    "lat": 22.9922113,
+    "lon": 120.1995965,
+    "link": "https://www.google.com/maps/search/?api=1&query=府城國民中學九年九班%20台南中西區中正路131巷13號",
+    "post": "https://www.instagram.com/reel/DghkjekMeI0/?dmpr=ZHYxODR0ZHZwemNi",
+    "description": "復古校園主題露天宵夜攤，考卷式菜單、炭烤吐司、蛋餅與炸物；20:00–01:00（週日公休）。"
   }
 ]
