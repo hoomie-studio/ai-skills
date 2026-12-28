@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>美食地圖</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><style>*{box-sizing:border-box}body{font:15px/1.5 Arial,"Microsoft JhengHei",sans-serif;margin:0;padding:8px 2px;color:#222;background:#fff}button,select,input{font:inherit}button{background:#ccc;border:2px solid;border-color:#fff #777 #777 #fff;border-radius:0;padding:3px 9px;color:#222;cursor:pointer}a{color:#000080}label{display:inline-flex;align-items:center;gap:5px}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:5px 0 12px}.controls input,.controls select{border:1px solid #999;border-radius:0;background:white;padding:4px}#map{height:400px;border:1px solid #aaa;background:#f5f5f5;margin-bottom:10px}.basemap-switch{background:white;border:1px solid #aaa;display:flex;padding:0}.basemap-switch button{border-width:1px;background:#fff;font-size:13px;padding:5px 9px}.basemap-switch button.selected{background:#414141;color:white;border-color:#414141}#basemap-status{font-size:13px;color:#555;margin:0}#basemap-status:empty{display:none}.minor{font-size:13px;color:#555}.count{margin:8px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #bbb;padding:7px;text-align:left;vertical-align:middle}th{background:#eee}td.chk{white-space:nowrap}td a{white-space:nowrap}.tabwrap{overflow-x:auto}table{min-width:610px}.retro-food-pin{background:transparent;border:0}.retro-food-pin svg{display:block;overflow:visible}.retro-food-pin:focus-visible{outline:2px dashed #444;outline-offset:2px}@media(max-width:700px){#map{height:360px}.controls{gap:6px}}</style></head><body><div class="controls"><label>類型 <select id="category"><option value="">全部</option></select></label><label>地區 <select id="city"><option value="">全部</option></select></label><label>狀態 <select id="status"><option value="">全部</option><option value="todo">想去</option><option value="done">吃過</option></select></label><input id="search" type="search" placeholder="搜尋店名" aria-label="搜尋店名"><button id="reset" type="button">清除篩選</button></div><div id="map" aria-label="美食收藏地圖"></div><p id="basemap-status" role="status"></p><p class="count" id="count">載入店家中…</p><div class="tabwrap"><table><thead><tr><th>吃過</th><th>店家</th><th>類型</th><th>地址</th><th>查看</th></tr></thead><tbody id="rows"></tbody></table></div><p class="minor">勾選紀錄只存於目前瀏覽器，不寫入公開網站。地圖僅標示已核實座標的店家；未核實的店家仍保留在清單。圖示：<a href="https://github.com/google/material-design-icons" target="_blank" rel="noopener">Google Material Icons</a>（<a href="material-icons-license.txt" target="_blank" rel="noopener">Apache 2.0</a>）。</p><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script><script src="https://tiles.jasontally.com/vendor/protomaps-leaflet.js"></script><script>
+const key="mira-food-visited-v1";let visited={};try{visited=JSON.parse(localStorage.getItem(key)||"{}")}catch{}let entries=[];let map=null,marks=null;
+/* Canvas-rendered Protomaps vector basemap. These are independent map
+   styles, not a CSS tint on raster OpenStreetMap. Existing food markers
+   and browser-local visit data stay unchanged. */
+const tileArchive="https://tiles.jasontally.com/basemap.pmtiles";
+const osmCredit='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const protoCredit=osmCredit+' · <a href="https://protomaps.com">Protomaps</a> · <a href="https://tiles.jasontally.com/en/">Tile service</a>';
+let basemap=null, mapStyle="light", styleTimer=0, generation=0;
+function grayPalette(dark){
+ const land=dark?"#353636":"#e6e7e8", land2=dark?"#3a3b3b":"#ebeced",
+       park=dark?"#303b35":"#dce6dd", wood=dark?"#344039":"#dce5dc",
+       road=dark?"#666868":"#ffffff", text=dark?"#dadbdb":"#545758",
+       softText=dark?"#adb1b0":"#666b6b", halo=dark?"#373939":"#f9f9f9",
+       water=dark?"#262d31":"#d5e0e4", building=dark?"#282929":"#c5c9cc";
+ return {
+  background:land,earth:land,park_a:park,park_b:park,hospital:land2,industrial:land2,school:land2,
+  wood_a:wood,wood_b:wood,pedestrian:land2,scrub_a:park,scrub_b:park,glacier:land2,sand:land2,beach:land2,
+  aerodrome:land2,runway:road,water,zoo:park,military:land2,pier:land2,buildings:building,
+  major:road,highway:road,minor_a:road,minor_b:road,minor_service:road,other:road,link:road,
+  railway:dark?"#787c7c":"#a7aaad",boundaries:dark?"#717575":"#b4b9ba",
+  roads_label_minor:softText,roads_label_minor_halo:halo,roads_label_major:text,roads_label_major_halo:halo,
+  ocean_label:softText,subplace_label:text,subplace_label_halo:halo,city_label:text,city_label_halo:halo,
+  state_label:softText,state_label_halo:halo,country_label:text,address_label:softText,address_label_halo:halo,
+  landcover:{grassland:park,barren:land2,urban_area:land,farmland:park,glacier:land2,scrub:park,forest:wood}
+ };
+}
+function styleButtons(active){
+ for(const b of document.querySelectorAll("#basemap-switch button")){
+  b.setAttribute("aria-pressed",String(b.dataset.style===active));
+  b.classList.toggle("selected",b.dataset.style===active);
+ }
+}
+function osmFallback(reason){
+ clearTimeout(styleTimer);
+ if(basemap&&map.hasLayer(basemap))map.removeLayer(basemap);
+ basemap=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:osmCredit}).addTo(map);
+ styleButtons("osm");document.getElementById("basemap-status").textContent=reason||"";
+}
+function tileHasDetail(tile){
+ try{
+  const c=tile.getContext("2d"),p=c.getImageData(0,0,tile.width,tile.height).data,first=[p[0],p[1],p[2],p[3]];
+  for(let i=4;i<p.length;i+=16)if(p[i]!==first[0]||p[i+1]!==first[1]||p[i+2]!==first[2]||p[i+3]!==first[3])return true;
+ }catch{}
+ return false;
+}
+function setBasemap(style){
+ mapStyle=style;const attempt=++generation;clearTimeout(styleTimer);
+ if(basemap&&map.hasLayer(basemap))map.removeLayer(basemap);
+ if(style==="osm"){osmFallback("");return}
+ styleButtons(style);document.getElementById("basemap-status").textContent="";
+ try{
+  if(typeof protomapsL==="undefined")throw Error("renderer unavailable");
+  const palette=grayPalette(style==="dark");
+  const paintRules=protomapsL.paintRules(palette);
+  const buildings=paintRules.find(r=>r.dataLayer==="buildings");
+  if(buildings)buildings.symbolizer=new protomapsL.PolygonSymbolizer({fill:palette.buildings,opacity:.72,stroke:style==="dark"?"#454747":"#d4d8d9",width:z=>z>=16?.45:0});
+  const labelRules=protomapsL.labelRules(palette,"zh-Hant");
+  let hasDetail=false;
+  basemap=protomapsL.leafletLayer({url:tileArchive,paintRules,labelRules,backgroundColor:palette.background,lang:"zh-Hant",maxZoom:19,maxDataZoom:15,attribution:protoCredit});
+  basemap.on("tileload",e=>{
+   if(attempt!==generation)return;
+   if(tileHasDetail(e.tile)){hasDetail=true;clearTimeout(styleTimer)}
+  });
+  basemap.addTo(map);
+  styleTimer=setTimeout(()=>{if(attempt===generation&&!hasDetail)osmFallback("底圖暫時無法載入，已切換到 OpenStreetMap。")},18000);
+ }catch(err){osmFallback("底圖暫時無法載入，已切換到 OpenStreetMap。")}
+}
+if(typeof L!=="undefined"){
+ map=L.map("map").setView([23.0,120.22],12);
+ marks=L.layerGroup().addTo(map);
+ const switcher=L.control({position:"topright"});
+ switcher.onAdd=()=>{
+  const box=L.DomUtil.create("div","basemap-switch");box.id="basemap-switch";
+  for(const [style,name] of [["light","淺色"],["dark","深色"]]){
+   const b=L.DomUtil.create("button","",box);b.type="button";b.dataset.style=style;b.textContent=name;b.setAttribute("aria-pressed","false");
+   b.addEventListener("click",()=>setBasemap(style));
+  }
+  L.DomEvent.disableClickPropagation(box);L.DomEvent.disableScrollPropagation(box);return box;
+ };
+ switcher.addTo(map);
+ setBasemap("light");
+}else{document.getElementById("map").textContent="地圖暫時無法載入，仍可查看下方清單。"}
+
+const controls=["category","city","status","search"];function coordinates(e){return typeof e.lat==="number"&&typeof e.lon==="number"&&Number.isFinite(e.lat)&&Number.isFinite(e.lon)}
+
+/* Material Design Icons (Google), Apache-2.0. SVG paths from google/material-design-icons; rendered with custom colors and our circular blip backing. */
+const pinKinds={"咖啡廳":"coffee","甜點咖啡":"cake","茶館":"tea","餐廳":"restaurant","早午餐":"breakfast","冰品":"ice","小吃":"restaurant","烘焙":"bakery","飲品":"tea","宵夜":"moon"};
+const placeKinds={"walami":"noodles"};
+const glyphs={
+"breakfast":"<g><rect fill=\"none\" height=\"24\" width=\"24\"/></g><g><path d=\"M18,3H6C3.79,3,2,4.79,2,7c0,1.48,0.81,2.75,2,3.45V19c0,1.1,0.9,2,2,2h12 c1.1,0,2-0.9,2-2v-8.55c1.19-0.69,2-1.97,2-3.45C22,4.79,20.21,3,18,3z M14,15h-4v-4h4V15z\" fill-rule=\"evenodd\"/></g>",
+  "coffee": "<path d=\"M0 0h24v24H0V0z\" fill=\"none\"/><path d=\"M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.9 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z\"/>",
+  "cake": "<path d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M12 6c1.11 0 2-.9 2-2 0-.38-.1-.73-.29-1.03L12 0l-1.71 2.97c-.19.3-.29.65-.29 1.03 0 1.1.9 2 2 2zm4.6 9.99l-1.07-1.07-1.08 1.07c-1.3 1.3-3.58 1.31-4.89 0l-1.07-1.07-1.09 1.07C6.75 16.64 5.88 17 4.96 17c-.73 0-1.4-.23-1.96-.61V21c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-4.61c-.56.38-1.23.61-1.96.61-.92 0-1.79-.36-2.44-1.01zM18 9h-5V7h-2v2H6c-1.66 0-3 1.34-3 3v1.54c0 1.08.88 1.96 1.96 1.96.52 0 1.02-.2 1.38-.57l2.14-2.13 2.13 2.13c.74.74 2.03.74 2.77 0l2.14-2.13 2.13 2.13c.37.37.86.57 1.38.57 1.08 0 1.96-.88 1.96-1.96V12C21 10.34 19.66 9 18 9z\"/>",
+  "tea": "<g><rect fill=\"none\" height=\"24\" width=\"24\"/></g><g><g/><g><path d=\"M20,3H9v2.4l1.81,1.45C10.93,6.94,11,7.09,11,7.24v4.26c0,0.28-0.22,0.5-0.5,0.5h-4C6.22,12,6,11.78,6,11.5V7.24 c0-0.15,0.07-0.3,0.19-0.39L8,5.4V3H4v10c0,2.21,1.79,4,4,4h6c2.21,0,4-1.79,4-4v-3h2c1.11,0,2-0.9,2-2V5C22,3.89,21.11,3,20,3z M20,8h-2V5h2V8z\"/><rect height=\"2\" width=\"16\" x=\"4\" y=\"19\"/></g></g>",
+  "restaurant": "<path d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z\"/>",
+  "bakery": "<g><rect fill=\"none\" height=\"24\" width=\"24\"/></g><g><path d=\"M19.28,16.34C18.07,15.45,17.46,15,17.46,15s0.32-0.59,0.96-1.78 c0.38-0.59,1.22-0.59,1.6,0l0.81,1.26c0.19,0.3,0.21,0.68,0.06,1l-0.22,0.47C20.42,16.49,19.76,16.67,19.28,16.34z M4.72,16.34 c-0.48,0.33-1.13,0.15-1.39-0.38L3.1,15.49c-0.15-0.32-0.13-0.7,0.06-1l0.81-1.26c0.38-0.59,1.22-0.59,1.6,0 C6.22,14.41,6.54,15,6.54,15S5.93,15.45,4.72,16.34z M15.36,9.37c0.09-0.68,0.73-1.06,1.27-0.75l1.59,0.9 c0.46,0.26,0.63,0.91,0.36,1.41L16.5,15h-1.8L15.36,9.37z M8.63,9.37L9.3,15H7.5l-2.09-4.08c-0.27-0.5-0.1-1.15,0.36-1.41l1.59-0.9 C7.89,8.31,8.54,8.69,8.63,9.37z M13.8,15h-3.6L9.46,8.12C9.39,7.53,9.81,7,10.34,7h3.3c0.53,0,0.94,0.53,0.88,1.12L13.8,15z\" fill-rule=\"evenodd\"/></g>",
+  "ice": "<g><rect fill=\"none\" height=\"24\" width=\"24\"/></g><g><path d=\"M8.79,12.4l3.26,6.22l3.17-6.21c-0.11-0.08-0.21-0.16-0.3-0.25 C14.08,12.69,13.07,13,12,13s-2.08-0.31-2.92-0.84C8.99,12.25,8.89,12.33,8.79,12.4z M6.83,12.99C5.25,12.9,4,11.6,4,10 c0-1.49,1.09-2.73,2.52-2.96C6.75,4.22,9.12,2,12,2s5.25,2.22,5.48,5.04C18.91,7.27,20,8.51,20,10c0,1.59-1.24,2.9-2.81,2.99 L12.07,23L6.83,12.99z\" fill-rule=\"evenodd\"/></g>",
+  "moon": "<rect fill=\"none\" height=\"24\" width=\"24\"/><path d=\"M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36c-0.98,1.37-2.58,2.26-4.4,2.26 c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z\"/>",
+  "noodles": "<g><rect fill=\"none\" height=\"24\" width=\"24\"/></g><g><path d=\"M9,6H8V4.65l1-0.12V6z M9,12H8V7h1V12z M6,7h1v5H6V7z M6,4.88l1-0.12V6H6V4.88z M22,3V2L5,4v8H2c0,3.69,2.47,6.86,6,8.25 V22h8v-1.75c3.53-1.39,6-4.56,6-8.25H10V7h12V6H10V4.41L22,3z\"/></g>"
+};
+function retroPin(entry){
+ const kind=entry.category==="宵夜"?"moon":placeKinds[entry.id]||pinKinds[entry.category]||"restaurant",done=!!visited[entry.id];
+ const badge=done?'<circle cx="25.5" cy="5.5" r="5" fill="#54735b" stroke="#f8f7f3" stroke-width="1.3"/><path d="m23.4 5.5 1.5 1.6 3-3.1" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>':'';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="13.8" fill="#242321" stroke="#f7f5ec" stroke-width="1.5"/><g transform="translate(6.4 6.4) scale(.8)" fill="#f7f5ec">'+glyphs[kind]+'</g>'+badge+'</svg>';
+ return L.divIcon({className:"retro-food-pin",html:svg,iconSize:[32,32],iconAnchor:[16,16],popupAnchor:[0,-15]});
+}
+
+function save(){try{localStorage.setItem(key,JSON.stringify(visited))}catch{}}
+function textEl(tag,text){const x=document.createElement(tag);x.textContent=text;return x}function storeLink(e){const u=e.link;if(typeof u!=="string"||!/^https?:\/\//i.test(u))return null;const a=textEl("a","來源");a.href=u;a.target="_blank";a.rel="noopener";return a}
+function postLink(e){if(typeof e.post!=="string"||!/^https?:\/\//i.test(e.post))return null;const a=textEl("a","原貼文");a.href=e.post;a.target="_blank";a.rel="noopener";return a}
+function render(){const category=document.getElementById("category").value,city=document.getElementById("city").value,status=document.getElementById("status").value,search=document.getElementById("search").value.trim().toLowerCase();const list=entries.filter(e=>(!category||e.category===category)&&(!city||e.city===city)&&(!status||(status==="done"?!!visited[e.id]:!visited[e.id]))&&(!search||[e.name,e.address,e.description].join(" ").toLowerCase().includes(search)));const rows=document.getElementById("rows");rows.replaceChildren();marks?.clearLayers();const points=[];for(const e of list){const row=document.createElement("tr"),check=document.createElement("td");check.className="chk";let ck=document.createElement("input");ck.type="checkbox";ck.checked=!!visited[e.id];ck.setAttribute("aria-label",e.name+" 吃過");ck.addEventListener("change",()=>{visited[e.id]=ck.checked;save();render()});check.appendChild(ck);row.appendChild(check);const name=textEl("td",e.name);if(e.description){name.append(document.createElement("br"),textEl("small",e.description))}row.appendChild(name);row.appendChild(textEl("td",e.category||"其他"));row.appendChild(textEl("td",e.address||"地址待核實"));const links=document.createElement("td");if(coordinates(e)&&map){const b=textEl("button","地圖");b.type="button";b.addEventListener("click",()=>{map.setView([e.lat,e.lon],17);document.getElementById("map").scrollIntoView({behavior:"smooth",block:"nearest"})});links.appendChild(b)}const a=storeLink(e);if(a){links.append(document.createTextNode(" "),a)}const p=postLink(e);if(p)links.append(document.createTextNode(" "),p);row.appendChild(links);rows.appendChild(row);
+if(coordinates(e)&&map){let pop=document.createElement("div");pop.append(textEl("strong",e.name),document.createElement("br"),textEl("span",(e.category||"其他")+"｜"+(e.address||"")));const link=storeLink(e);if(link)pop.append(document.createElement("br"),link);const post=postLink(e);if(post)pop.append(document.createTextNode(" "),post);const marker=L.marker([e.lat,e.lon],{icon:retroPin(e),title:e.name+" · "+(e.category||"其他"),alt:e.name+" · "+(e.category||"其他"),riseOnHover:true}).bindPopup(pop);marker.addTo(marks);points.push([e.lat,e.lon])}}
+if(map&&points.length){map.fitBounds(points,{padding:[25,25],maxZoom:14});setTimeout(()=>map.invalidateSize(),100)}if(!list.length){const row=document.createElement("tr"),td=textEl("td","目前沒有符合的店家");td.colSpan=5;row.append(td);rows.append(row)}document.getElementById("count").textContent="收藏 "+entries.length+" 家，吃過 "+entries.filter(e=>visited[e.id]).length+" 家；顯示 "+list.length+" 家。"}
+function populate(id,field){const el=document.getElementById(id);for(const val of [...new Set(entries.map(e=>e[field]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-Hant")))el.append(new Option(val,val))}
+controls.forEach(id=>document.getElementById(id).addEventListener(id==="search"?"input":"change",render));document.getElementById("reset").addEventListener("click",()=>{controls.forEach(id=>document.getElementById(id).value="");render()});fetch("food-places.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("load");return r.json()}).then(d=>{entries=Array.isArray(d)?d:[];populate("category","category");populate("city","city");render()}).catch(()=>{document.getElementById("count").textContent="店家清單載入失敗，請稍後重新整理。"});</script></body></html>
