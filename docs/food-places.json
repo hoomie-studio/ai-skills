@@ -113,5 +113,17 @@
     "link": "https://www.google.com/maps/search/?api=1&query=府城國民中學九年九班%20台南中西區中正路131巷13號",
     "post": "https://www.instagram.com/reel/DghkjekMeI0/?dmpr=ZHYxODR0ZHZwemNi",
     "description": "復古校園主題露天宵夜攤，考卷式菜單、炭烤吐司、蛋餅與炸物；20:00–01:00（週日公休）。"
+  },
+  {
+    "id": "paripari-apt",
+    "name": "Paripari apt.",
+    "category": "咖啡廳",
+    "city": "台南市",
+    "address": "台南市中西區忠義路二段158巷9號",
+    "lat": 22.9958194,
+    "lon": 120.2045227,
+    "link": "https://www.google.com/maps/search/?api=1&query=Paripari+apt.+台南市中西區忠義路二段158巷9號",
+    "post": "https://www.threads.com/share/G9dTJQ74c",
+    "description": "日式復古老宅，1樓選物、2樓咖啡甜點，貼文分享日系歌單；11:00–18:00，週四公休。"
   }
 ]
