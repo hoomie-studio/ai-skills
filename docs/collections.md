@@ -19,3 +19,6 @@
 
 ## 排版案例
 - [Threads：Kreate Mag 雜誌式對照](https://www.threads.com/share/FS2myu9OD)：同視角前後比較、滿版圖片、黑白反相標籤；適合建模驗收與作品展示。
+
+## 待確認的參考
+- [Techy Anku｜Facebook Reel](https://www.facebook.com/share/v/1QZMQikDoA/?mibextid=wwXIfr)：參考影片，內容細節待確認。
