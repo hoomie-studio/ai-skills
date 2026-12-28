@@ -18,7 +18,7 @@
 ## AI 工作流程
 - [Threads：共享任務板與 AI 管理](https://www.threads.com/share/I0Ovtl5VF)：分派任務、進度、驗收與版本紀錄的管理靈感。
 
-- [3D Agent 虛擬辦公室](https://www.threads.com/share/J3pvnt6jx)：可走動的 3D 場景，Agent 有獨立工位、姓名與職責，螢幕顯示成果、任務名稱及完成狀態。參考第一人稱巡視與工位互動；可用 Three.js 製作原型，真實狀態另接資料源。
+- [3D Agent 虛擬辦公室](https://www.threads.com/share/J3pvnt6jx)：可走動的 3D 場景，Agent 有獨立工位、姓名與職責，螢幕顯示成果、任務名稱及完成狀態。參考第一人稱巡視與工位互動；可用 Three.js 製作原型，真實狀態另接資料源。 [學習心得](agent-office-study.md)。
 
 ## 排版案例
 - [Threads：Kreate Mag 雜誌式對照](https://www.threads.com/share/FS2myu9OD)：同視角前後比較、滿版圖片、黑白反相標籤；適合建模驗收與作品展示。
