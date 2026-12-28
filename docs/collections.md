@@ -1,0 +1,15 @@
+# 收藏與參考
+
+公開參考連結，依主題分類。每筆保留原始網址、簡短用途和描述。私人紀錄不放在公開檔案。
+
+## 建模技術
+- [街景寫實化：材質與實例化](https://www.instagram.com/reel/Dha7VQXqbCS/)：參考幾何實例化、PBR 材質、環境光與自然調色。用於街景建模與渲染驗收。
+
+## 設計靈感
+- [日系影片視覺與剪輯](https://www.instagram.com/reel/DgsYivQy-IW/)：參考不對稱構圖、克制文字、攝影觀點和自然轉場。
+- [WebsiteOS 復古說明文件介面](http://help.websiteos.com/websiteos/websiteos.html#example_of_a_simple_html_page.htm)：參考左側目錄、書本與文件圖示、灰色立體按鈕以及白底閱讀區。
+
+## 元件與技術
+- [GOV.TW Accordion](https://govtw.vercel.app/components/accordion.html)：參考清楚、克制的折疊元件與可讀性。
+- [Leaflet 地圖快速開始](https://leafletjs.com/examples-v1/quick-start/)：互動地圖、圖層、標記和圖資署名；用於美食地圖。
+- [Open-Meteo 天氣資料](https://open-meteo.com/en/docs)：免金鑰非商用天氣 API；首頁即時天氣資料來源。
