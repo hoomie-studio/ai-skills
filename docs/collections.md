@@ -20,5 +20,5 @@
 ## 排版案例
 - [Threads：Kreate Mag 雜誌式對照](https://www.threads.com/share/FS2myu9OD)：同視角前後比較、滿版圖片、黑白反相標籤；適合建模驗收與作品展示。
 
-## 待確認的參考
-- [Techy Anku｜Facebook Reel](https://www.facebook.com/share/v/1QZMQikDoA/?mibextid=wwXIfr)：參考影片，內容細節待確認。
+## 學習圖解
+- [CNN 卷積神經網路圖解｜Techy Anku](https://www.facebook.com/share/v/1QZMQikDoA/?mibextid=wwXIfr)：手寫數字辨識：上方呈現 CNN 各層特徵圖、尺寸與分類結果；下方放大單一卷積計算、濾波器權重及最大池化的數值例子。教學參考：先全貌，再展示局部如何計算。（依參考截圖整理）
