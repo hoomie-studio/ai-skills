@@ -125,5 +125,17 @@
     "link": "https://www.google.com/maps/search/?api=1&query=Paripari+apt.+台南市中西區忠義路二段158巷9號",
     "post": "https://www.threads.com/share/G9dTJQ74c",
     "description": "日式復古老宅，1樓選物、2樓咖啡甜點，貼文分享日系歌單；11:00–18:00，週四公休。"
+  },
+  {
+    "id": "old-thai-lady-table",
+    "name": "老泰婆餐桌上",
+    "category": "餐廳",
+    "city": "台南市",
+    "address": "台南市中西區南寧街83巷30號",
+    "lat": 22.984623,
+    "lon": 120.1983342,
+    "link": "https://www.google.com/maps/search/?api=1&query=老泰婆餐桌上&query_place_id=ChIJoQjGRgB3bjQRckv9Pa91uQo",
+    "post": "https://www.threads.com/share/EJf0UzJGn",
+    "description": "森林系泰式私廚，泰奶、酸辣海鮮麵、綠咖哩與火山排骨；全預約制，火山排骨須提前預訂。"
   }
 ]
