@@ -11,7 +11,7 @@ function validateWorkspace(html,mapHTML,foodJSON,beforeHTML=null,allowedChanges=
   for(const m of nav)must(m[1]===m[2]&&byId.has(m[1]),"Broken sidebar route: "+m[1]);
   for(const id of byId.keys())must(nav.some(m=>m[1]===id),"Section without sidebar entry: "+id);
   must(html.includes('some(section=>section.id===hash)')&&!html.includes('1[0-3]'),"Routing must resolve existing sections, not a fixed numeric whitelist.");
-  for(const id of ["reading-smaller","reading-larger","reading-theme","reading-reset","reading-size"])must(html.includes('id="'+id+'"'),"Reading control missing: "+id);
+  for(const id of ["reading-smaller","reading-larger","reading-theme","reading-font","reading-reset","reading-size"])must(html.includes('id="'+id+'"'),"Reading control missing: "+id);
   must(html.includes("mira-reading-preferences-v1"),"Reading preference persistence missing.");
   must(html.includes('max-width:100%;margin-inline:0'),"Full-width article alignment missing.");
   must((html.match(/class="nav-scenario"/g)||[]).length===9,"All nine shared rules need scenario tags.");
