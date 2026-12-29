@@ -3,6 +3,7 @@
 公開參考連結，依主題分類。每筆保留原始網址、簡短用途和描述。私人紀錄不放在公開檔案。
 
 ## 建模技術
+- [MetaCloth｜布料與人體雙向物理回饋](https://www.threads.com/@kocpc/post/Dhh1-U2ilUI)：同一動作比較關閉與開啟布料力回饋，觀察衣領變形與垂直位移曲線。[原作者示範](https://x.com/MENGYIZHANG10/status/2137807935019598166)。
 - [STEP：空拍影片重建 3D](https://step.archi/drone/)：攝影測量、公開建築模型、相機投影和同視角驗收。[學習心得](drone-reconstruction-study.md)。
 - [MapSynth 程序式 PBR 材質](https://www.instagram.com/reel/Dhf_yG9h2_g/)：模擬岩石裂縫與風化、樹皮及地表生成，再烘成貼圖。[學習心得](mapsynth-study.md)。
 - [街景寫實化：材質與實例化](https://www.instagram.com/reel/Dha7VQXqbCS/)：參考幾何實例化、PBR 材質、環境光與自然調色。用於街景建模與渲染驗收。

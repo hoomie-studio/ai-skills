@@ -161,5 +161,17 @@
     "link": "https://maps.app.goo.gl/8wSRuZrifMa9mAjn9?g_st=ac",
     "post": "https://www.instagram.com/reel/DfkEeFYvhLd/?bqrl=eXZpOW1hY2NxY2Js",
     "description": "百年老厝深夜食堂，海產意麵、海產飯湯與庭院象棋，貼文介紹營業至凌晨1點。"
+  },
+  {
+    "id": "kaku-daidokoro",
+    "name": "ゴゴ台所 kaku.daidokoro",
+    "category": "咖啡廳",
+    "city": "台南市",
+    "address": "台南市中西區樹林街二段111號",
+    "lat": 22.9858728,
+    "lon": 120.2036072,
+    "link": "https://www.google.com/maps/search/?api=1&query=kaku+daidokoro+Tainan&query_place_id=ChIJWc6OEmB3bjQRwSZGBVa-3Ew",
+    "post": "https://www.threads.com/@xianxian.tw/post/DhhfrypmItN",
+    "description": "日式復古喫茶店，抹茶拿鐵、沖繩塔可飯與手作甜點；11:00–18:00，週三公休。"
   }
 ]
