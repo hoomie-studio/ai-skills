@@ -17,6 +17,14 @@
 - 日後上傳 PDF，優先提供可操作的閱讀介面：書庫顯示封面，點入呈現原始 PDF 頁面，支援翻頁、縮圖快速跳頁、縮放及記住閱讀進度；手機單頁、寬螢幕可雙頁。
 - 參考影片的操作與排列方式，不複製漫畫或 App 素材。未明確授權公開的 PDF 不上傳公開 GitHub。
 
+![封面書庫](assets/manul-library.jpg)
+
+![卡片選書與進度](assets/manul-progress.jpg)
+
+![全頁閱讀與縮圖導覽](assets/manul-reading.jpg)
+
+來源：[@bysunapp 的 Manul 示範影片](https://www.threads.com/@bysunapp/post/Dhe-k0wDMIO)。
+
 ## 共用規則
 - [通用工作流程](workflow.md)
 - [說話與回報](communication.md)
