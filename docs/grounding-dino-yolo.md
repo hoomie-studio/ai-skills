@@ -5,7 +5,7 @@
 
 ## 情境：辨識照片中的劣化
 
-![文字提示、候選框與 YOLO 訓練的圖解](assets/grounding-dino-yolo-dialogue.png)
+![文字提示、候選框與 YOLO 訓練的圖解](assets/grounding-dino-yolo-workflow.png)
 
 1. 輸入照片。
 2. 告訴 Grounding DINO 要找的對象，例如 `crack. rust. concrete spalling.`。
