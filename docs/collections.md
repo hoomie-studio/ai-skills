@@ -8,6 +8,7 @@
 - [街景寫實化：材質與實例化](https://www.instagram.com/reel/Dha7VQXqbCS/)：參考幾何實例化、PBR 材質、環境光與自然調色。用於街景建模與渲染驗收。
 
 ## 設計靈感
+- [Manul｜漫畫式 PDF 閱讀介面](https://www.threads.com/@bysunapp/post/Dhe-k0wDMIO)：封面書庫、卡片式選書、進度百分比及全頁閱讀；[PDF 閱讀規則](personal-learning.md#pdf-閱讀介面)。
 - [電影海報｜深夜供養 Midnight Snack](https://www.instagram.com/reel/DgiJdaBMr7u/)：Mor0hcy_ 的王家衛風電影海報，逐幀分析主圖、書法標題、非對稱分割、色彩與顆粒；[設計分析與通用規則](figures.md#電影海報設計案例深夜供養midnight-snack)。
 - [日系影片視覺與剪輯](https://www.instagram.com/reel/DgsYivQy-IW/)：參考不對稱構圖、克制文字、攝影觀點和自然轉場。
 - [WebsiteOS 復古說明文件介面](http://help.websiteos.com/websiteos/websiteos.html#example_of_a_simple_html_page.htm)：參考左側目錄、書本與文件圖示、灰色立體按鈕以及白底閱讀區。
