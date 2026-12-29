@@ -173,5 +173,17 @@
     "link": "https://www.google.com/maps/search/?api=1&query=kaku+daidokoro+Tainan&query_place_id=ChIJWc6OEmB3bjQRwSZGBVa-3Ew",
     "post": "https://www.threads.com/@xianxian.tw/post/DhhfrypmItN",
     "description": "日式復古喫茶店，抹茶拿鐵、沖繩塔可飯與手作甜點；11:00–18:00，週三公休。"
+  },
+  {
+    "id": "little-yellow-door",
+    "name": "The Little Yellow Door 小黃門",
+    "category": "酒吧",
+    "city": "台南市",
+    "address": "台南市中西區中山路79巷22之64號",
+    "lat": 22.9947179,
+    "lon": 120.2072473,
+    "link": "https://www.google.com/maps/search/?api=1&query=The+Little+Yellow+Door+小黃門&query_place_id=ChIJAUlKEF93bjQRVK4rCcjX3BY",
+    "post": "https://www.threads.com/share/FdiaHvDPC",
+    "description": "巷內隱密的樓中樓酒吧，主打調酒；20:00–02:00，週二公休。"
   }
 ]
