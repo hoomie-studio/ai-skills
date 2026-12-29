@@ -1,17 +1,15 @@
 # 如何讓 Agent 自己完成工作？｜Lauren Tan 訪談學習心得
 
-## 背景
-Lauren Tan（@poteto）是開發 Agent 工作流工具 pstack 的工程師。她在與 Colin Matthews 的約 57 分鐘訪談中，回顧自己從緊盯 AI 寫程式，到讓 Agent 自行完成與驗收工作的過程。早期的瓶頸是 AI 自信地判斷錯誤，卻沒有親自測試成果，人類反而花很多時間檢查與返工。她分享過一早起床已有約 20 個 PR 合併的案例，這是她自身的經驗，而不是普遍績效保證。
+Lauren Tan 是 pstack 的作者。她曾經花很多時間盯著 Agent 寫程式，因為 AI 說修好了，功能卻可能還是壞的。後來她改了工作方法，甚至有過起床時已有約 20 個 PR 合併的經驗。
 
+她給 Agent 的任務包含驗收。以網站為例，Agent 改完選單後，要自己點開每個入口，確認進到正確頁面。如果測試失敗，就修到通過才交付。這樣人才能放心離開電腦。
 
-![Agent 自主驗收流程圖](assets/study-agent-loop.png)
+![Agent 自主驗收流程插圖](assets/study-agent-loop.png)
 
-AI 生成示意。
+## 我的學習心得
+我最有感的是，提醒 Agent「小心一點」其實幫助有限。上次網站的海報筆記跳錯頁，就是一個很適合寫成固定測試的錯誤。下次不用等人發現，Agent 自己點一遍就能抓到問題。
 
-## 摘要
-核心不是增加 Agent 數量，而是先建立信任。她透過可操作的驗證工具、功能地圖、可測試的 Skills，以及程式化的限制，逐步讓 AI 接手檢查和改錯。人類則從盯著每一步，轉為定義要求、建立品質標準和處理重要決策。
-
-來源：[使用者提供的貼文](https://x.com/guochen622/status/2137125336278093880)、[Lauren Tan × Colin Matthews 原課程及章節](https://maven.com/p/e23d9c/how-cursor-turned-ai-agents-into-better-engineers)、[約57分鐘訪談的自動字幕逐字稿](https://viewrankai.com/tools/youtube-transcript/PcO998TSzIs)、[pstack 官方驗證指南](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/06-verify-and-ship.md)。本筆記以原課程章節、公開完整字幕及官方指南交叉閱讀整理，非聲稱已播放受限制的 X 原影片；時間依字幕版本。
+來源：[原課程](https://maven.com/p/e23d9c/how-cursor-turned-ai-agents-into-better-engineers)、[約57分鐘字幕](https://viewrankai.com/tools/youtube-transcript/PcO998TSzIs)、[pstack 驗證指南](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/06-verify-and-ship.md)、[原貼文](https://x.com/guochen622/status/2137125336278093880)。
 
 ## 1. 作者的核心方法
 | 時間 | 原理 | 方法如何運作 |
@@ -23,7 +21,7 @@ AI 生成示意。
 | 49:11–56:49 | 成本與責任 | 一次建立可靠工具，再用低成本模型執行例行工作；重要目標與風險由人決定。 |
 
 ## 2. 依自動化收益排序
-以下依實際協作中反覆出現的返工、可判斷程度與風險排序，並非測得的節省時數；不公開私人對話、未授權研究資料或個資。
+依返工頻率、可判斷程度與風險排列。
 
 | 優先順序 | 目前人工痛點 | 自主執行、驗收、修復與再驗收 | 仍需人類決策 |
 | --- | --- | --- | --- |
@@ -53,8 +51,3 @@ AI 生成示意。
 | 網站發布 | GitHub Pages 部署成功 → 版本化正式網址 | 先驗收實際頁面，不只看部署綠燈；原有功能不得消失。 |
 
 
-## 5. 已實作及待擴充
-- 已編寫 [網站靜態回歸檢查工具](https://github.com/hoomie-studio/ai-skills/blob/main/scripts/check-workspace.mjs)：`node scripts/check-workspace.mjs`。核心檢查對現版通過，故意注入「導覽白名單失效」「舊案例表格遺失」「海報圖片遺失」三個錯誤均能擋下。另可加 `--before old-index.html --allow rule-5` 比對未授權變動；明確批准的內容更動才更新測試基準。
-- 此工具尚未設為 GitHub Actions 強制部署關卡；靜態通過不代表功能真的正常。每次仍需按照功能地圖驗收正式頁面、留可檢視證據。下一優先才是將這些操作封裝成瀏覽器回歸測試並接 CI，不直接把全站發布改為無條件自動合併。
-- 每種重複任務只建立需要的 Skill。網站用此檢核，學術報告用既有寫作與製圖規則，3D 用原本幾何查核表。量化條件做腳本，主觀品質做獨立複評；同一錯誤二次出現就升級為可重現測試。
-- 記錄三項成效：每項任務人類介入次數、交付後返工次數、完成所需時間；先建立基準，再看是否值得增加自動化或模型費用。

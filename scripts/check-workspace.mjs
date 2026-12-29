@@ -22,6 +22,9 @@ function validateWorkspace(html,mapHTML,foodJSON,beforeHTML=null,allowedChanges=
   must(mapHTML.includes('["light","淺色"]')&&mapHTML.includes('["dark","深色"]'),"Light/dark basemap selector missing.");
   let food;
   try{food=JSON.parse(foodJSON);must(Array.isArray(food)&&food.length>0,"Food list empty or malformed.");if(Array.isArray(food)){must(new Set(food.map(x=>x.id)).size===food.length&&food.every(x=>x.id),"Food IDs missing or duplicated.");for(const x of food)if(x.lat!=null||x.lon!=null)must(Number.isFinite(x.lat)&&Math.abs(x.lat)<=90&&Number.isFinite(x.lon)&&Math.abs(x.lon)<=180,"Invalid coordinates: "+x.id)}}catch{errors.push("Food list invalid JSON.")}
+  for(const s of sections){
+    if(!['rule-2','rule-19'].includes(s.id))must(!/<(?:figcaption|p|small)\b[^>]*>\s*(?:本次由\s*)?AI\s*生成示意(?:[。：「]|\s*<)/i.test(s.body),"Unnecessary image production caption: "+s.id);
+  }
   if(beforeHTML){const old=sectionsOf(beforeHTML);for(const s of old)if(!allowedChanges.includes(s.id))must(byId.has(s.id)&&byId.get(s.id)===s.body,"Unapproved section changed: "+s.id)}
   return errors;
 }
