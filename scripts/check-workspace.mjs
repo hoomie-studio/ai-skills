@@ -17,6 +17,9 @@ function validateWorkspace(html,mapHTML,foodJSON,beforeHTML=null,allowedChanges=
   must((html.match(/class="nav-scenario"/g)||[]).length===9,"All nine shared rules need scenario tags.");
   for(const id of ["rule-15","rule-16","rule-17","rule-18","rule-20","rule-21"]){const body=byId.get(id)||"";must(/^<h1>[^<]+<\/h1><(?:figure|div) class="study-hero/.test(body),"Study hero not directly after title: "+id);}
   must(html.includes("width:70%;max-width:740px;aspect-ratio:16/9"),"Compact media frame missing.");
+  must((html.match(/class="photo-window-bar"/g)||[]).length===7,"All seven cover frames need a browser-style toolbar.");
+  must((html.match(/class="photo-window-content"/g)||[]).length===7,"All seven cover frames need a smaller photo area.");
+  must(!/<figure class="study-hero photo-window">[\s\S]*?<div class="photo-window-content"><a\b/.test(html),"Cover must not open an image popup.");
   let offshore=byId.get("rule-5")||"";
   must((offshore.match(/<tbody>[\s\S]*?<\/tbody>/)?.[0].match(/<tr>/g)||[]).length===6,"Offshore project table missing or row count changed.");
   for(const asset of ["case-offshore-monthly.png","case-offshore-spatial.png"])must(offshore.includes('src="assets/'+asset+'"'),"Offshore image missing: "+asset);
