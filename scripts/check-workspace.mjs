@@ -11,6 +11,9 @@ function validateWorkspace(html,mapHTML,foodJSON,beforeHTML=null,allowedChanges=
   for(const m of nav)must(m[1]===m[2]&&byId.has(m[1]),"Broken sidebar route: "+m[1]);
   for(const id of byId.keys())must(nav.some(m=>m[1]===id),"Section without sidebar entry: "+id);
   must(html.includes('some(section=>section.id===hash)')&&!html.includes('1[0-3]'),"Routing must resolve existing sections, not a fixed numeric whitelist.");
+  for(const id of ["reading-smaller","reading-larger","reading-theme","reading-reset","reading-size"])must(html.includes('id="'+id+'"'),"Reading control missing: "+id);
+  must(html.includes("mira-reading-preferences-v1"),"Reading preference persistence missing.");
+  must(html.includes('max-width:760px;margin-inline:auto'),"Centered reading column missing.");
   let offshore=byId.get("rule-5")||"";
   must((offshore.match(/<tbody>[\s\S]*?<\/tbody>/)?.[0].match(/<tr>/g)||[]).length===6,"Offshore project table missing or row count changed.");
   for(const asset of ["case-offshore-monthly.png","case-offshore-spatial.png"])must(offshore.includes('src="assets/'+asset+'"'),"Offshore image missing: "+asset);

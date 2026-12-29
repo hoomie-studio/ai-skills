@@ -2,11 +2,19 @@
 
 [原影片｜Root Cause](https://www.instagram.com/reel/Dhf_yG9h2_g/) · [MapSynth 官方專案](https://github.com/xirtus/Mapsynth)
 
-一般的 3D 模型會把拍攝或掃描的照片當作材質貼圖。貼圖有固定解析度，靠近看可能變得模糊。Andreas Xirtus 開發的 MapSynth（MPL-2.0）提供另一種做法：模擬材質形成的過程，再生成貼圖。
+假設你用無人機照片重建一棟建築。遠看外牆很真實，走近後卻看不清磚縫和岩石的裂紋。模型的表面顏色來自照片貼圖（Texture），原始照片沒有拍到的細節，放大貼圖也不會出現。
 
-例如岩石材質，先模擬裂縫、風化與碎片，再烘焙出能在一般 3D 引擎使用的 PBR 貼圖。解析度和隨機種子都能調整，同一套規則可以生成不同的表面。
+如果建築中有大量相似的石牆、地磚，每一塊都用高解析度照片儲存，材質檔案也會越來越大。MapSynth 想解決的是這類材質細節與儲存成本的問題。
 
-![檔案變小，畫面就會更快嗎？／還要看生成時間和渲染成本。](assets/study-mapsynth.png?v=e78de5df)
+## MapSynth 如何生成材質？
+
+![岩石材質對比：左掃描，右生成](https://raw.githubusercontent.com/xirtus/Mapsynth/8b407c5f54c63415d3c180255ff3d35b8b10f9b9/docs/reports/matsynth/ab_rock_face.jpg)
+
+左：Poly Haven 掃描材質。右：MapSynth 生成材質。由上而下是同光源渲染、Albedo 和 Normal。近看右側裂紋較規律，真實風化細節仍有差距。[原圖](https://github.com/xirtus/Mapsynth/blob/8b407c5f54c63415d3c180255ff3d35b8b10f9b9/docs/reports/matsynth/ab_rock_face.jpg)
+
+Andreas Xirtus 開發的 MapSynth（MPL-2.0）把材質的生成規則存在程式中。以岩石為例，模擬裂縫、風化及碎片分布，再按照指定解析度輸出貼圖。調整隨機種子，就能在相同材質規則下生成不同的表面。
+
+輸出的 PBR（物理式渲染）貼圖各自記錄表面特性：Albedo 表示顏色、Normal 表示微小凹凸的方向、Roughness 表示反光的粗糙程度、Height 表示相對高度。這些貼圖讓光照下的表面看起來有細節。
 
 ## 掃描貼圖與程序式材質
 
@@ -18,12 +26,8 @@
 
 92 KB 是用來生成材質的程式與參數大小，並非最後輸出的貼圖大小。生成時間、GPU 記憶體及渲染效能仍須分別評估。
 
-輸出的四種 PBR 貼圖：Albedo（顏色）、Normal（表面微小起伏的方向）、Roughness（反光粗糙度）、Height（高度）。
-
-![岩石材質對比：左掃描，右生成](https://raw.githubusercontent.com/xirtus/Mapsynth/8b407c5f54c63415d3c180255ff3d35b8b10f9b9/docs/reports/matsynth/ab_rock_face.jpg)
-
-左：Poly Haven 掃描材質。右：MapSynth 生成材質。由上而下是同光源渲染、Albedo 和 Normal。近看右側裂紋較規律，真實風化細節仍有差距。 [原圖](https://github.com/xirtus/Mapsynth/blob/8b407c5f54c63415d3c180255ff3d35b8b10f9b9/docs/reports/matsynth/ab_rock_face.jpg)
+![兩位角色討論儲存與運算成本，以及生成裂縫與實測的差別](assets/study-mapsynth-dialogue-v2.png)
 
 ## 我的學習心得
 
-這個方法很適合研究街景中重複出現的鋪面、磚牆和背景材質。可以用真實照片設定顏色與尺寸，用不同種子生成變化，再預先烘成貼圖。招牌、特殊污漬與可辨識的實景細節仍保留原照。驗收時同時看近景、遠景、重複接縫、檔案大小和實際渲染效能。
+我認為這種方法適合街景中的石牆、磚牆與鋪面。以實景照片提供顏色、尺度及材質參考，程序式生成可補充重複表面的細節。招牌、特殊污漬和真實裂縫仍需保留原始影像；生成的細節不能當成攝影測量的實測資料。
