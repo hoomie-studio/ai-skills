@@ -2,7 +2,7 @@
 
 [STEP 原文](https://step.archi/drone/)
 
-![多視角影格、三角交會、公開模型對齊及照片貼圖](assets/study-21-integrated-v7.png)
+![多視角影格、三角交會、公開模型對齊及照片貼圖](assets/study-21-integrated-v8.png)
 
 無人機繞著建築錄影時，影片中的同一個窗角會出現在不同位置。攝影測量（SfM）利用這些對應點估計相機位置和三維點的位置。STEP 以布魯塞爾的一棟建築為例，使用 95 秒空拍影片、12 張照片及公開 UrbIS 建築資料，讓 Claude Opus 5.6 撰寫和執行處理程式。
 

@@ -4,7 +4,7 @@
 
 [原始示範](https://www.instagram.com/reel/Dgkb3izBPHk/) · [FacaDiffy 論文](https://doi.org/10.5194/isprs-annals-X-G-2025-261-2025)
 
-![遮蔽立面、生成補窗及實拍驗證](assets/study-26-integrated-v7.png)
+![遮蔽立面、生成補窗及實拍驗證](assets/study-26-integrated-v8.png)
 
 用街景照片重建建築立面時，樹木或停在路旁的車可能擋住窗戶。沒有任何照片看見那扇窗，三維模型就可能留下缺口。Generative Fill（生成式填補）利用周圍已知窗戶的形狀與排列，推測缺失的區域。原始示範沒有公開具體演算法。
 
