@@ -4,6 +4,9 @@
 同一張橋梁照片可能含有裂縫、鏽蝕與混凝土剝落。物件偵測需要同時知道劣化的類別與位置，而不是只替整張照片分類。
 
 ## 情境：辨識照片中的劣化
+
+![文字提示、候選框與 YOLO 訓練的圖解](assets/grounding-dino-yolo-dialogue.png)
+
 1. 輸入照片。
 2. 告訴 Grounding DINO 要找的對象，例如 `crack. rust. concrete spalling.`。
 3. 模型對應文字與影像特徵，預測位置框（bounding box）、類別與分數。
