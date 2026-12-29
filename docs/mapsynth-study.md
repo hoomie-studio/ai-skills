@@ -2,7 +2,7 @@
 
 [原影片｜Root Cause](https://www.instagram.com/reel/Dhf_yG9h2_g/) · [MapSynth 官方專案](https://github.com/xirtus/Mapsynth)
 
-![程序式材質的照片限制、生成規則與PBR貼圖](assets/study-20-integrated-v8.png)
+![程序式材質的照片限制、生成規則與PBR貼圖](assets/study-20-integrated-v9.png)
 
 用照片重建一棟建築時，遠看石牆很真實，走近後卻看不清磚縫。牆面的照片只有固定像素，再放大也不會出現沒拍到的細節。Andreas Xirtus 開發的 MapSynth（MPL-2.0）提供另一種做法：把岩石裂縫、風化與碎石的生成規則寫成程式，再依需要輸出不同解析度的材質。
 

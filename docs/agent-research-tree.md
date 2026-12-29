@@ -2,7 +2,7 @@
 
 [AIDE](https://github.com/wecoai/aideml) · [AI Scientist-v2](https://arxiv.org/html/2504.08066v1)
 
-![基準模型、分支實驗、驗證與獨立測試](assets/study-28-integrated-v8.png)
+![基準模型、分支實驗、驗證與獨立測試](assets/study-28-integrated-v9.png)
 
 訓練橋梁裂縫辨識模型，第一版可能漏掉細裂縫。研究者往往得讀文獻，再試不同解析度、損失函數和參數。將這些嘗試畫成實驗樹，從基準模型開始，每次改動就長出一個新分支。表現好的分支可以繼續測試，失敗的分支則留下紀錄。
 
