@@ -4,7 +4,7 @@
 
 [原始 Threads](https://www.threads.com/@vinoisme/post/DhiCwVKmekq) · [道路 GCP 文獻](https://doi.org/10.3390/rs12152447)
 
-![地面控制點與獨立檢核點的差別](assets/study-25-explanation.png)
+![地面控制點與獨立檢核點的差別](assets/study-25-technical-v2.png)
 
 一般空拍機的照片也有 GPS，為什麼拼出來的道路仍可能和工程圖對不上？@vinoisme 使用 DJI Mini 5 Pro 拍攝 64 張道路照片，結合 GPS、地面控制點及地形資訊，輸出 TWD97 GeoTIFF。正射影像是把拍攝角度與地形造成的變形校正後，能用於平面地圖套疊的影像；貼文沒有公開獨立檢核誤差。
 
