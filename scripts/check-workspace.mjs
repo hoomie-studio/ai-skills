@@ -15,7 +15,7 @@ function validateWorkspace(html,mapHTML,foodJSON,beforeHTML=null,allowedChanges=
   must(html.includes("mira-reading-preferences-v1"),"Reading preference persistence missing.");
   must(html.includes('max-width:100%;margin-inline:0'),"Full-width article alignment missing.");
   must((html.match(/class="nav-scenario"/g)||[]).length===9,"All nine shared rules need scenario tags.");
-  const illustrated=["rule-15","rule-16","rule-17","rule-18","rule-20","rule-21","rule-24","rule-25","rule-26","rule-27"];
+  const illustrated=["rule-15","rule-16","rule-17","rule-18","rule-20","rule-21","rule-24","rule-25","rule-26","rule-27","rule-28"];
   for(const id of illustrated){const body=byId.get(id)||"";must(/^<h1>[^<]+<\/h1><p class="source">[\s\S]*?<\/p><(?:figure|div) class="study-hero/.test(body),"Title, source, and illustration order changed: "+id);must(!/<figure class="study-hero">\s*<a\b/.test(body),"Cover must not open image popup: "+id);}
   must(!html.includes("photo-window-bar"),"Decorative window toolbar remains.");
   must(html.includes("width:100%;max-width:880px;margin:0 0 1.15em"),"Plain left-aligned images missing.");
