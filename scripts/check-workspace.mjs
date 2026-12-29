@@ -14,7 +14,7 @@ function validateWorkspace(html,mapHTML,foodJSON,beforeHTML=null,allowedChanges=
   for(const id of ["reading-smaller","reading-larger","reading-theme","reading-reset","reading-size"])must(html.includes('id="'+id+'"'),"Reading control missing: "+id);
   must(html.includes("mira-reading-preferences-v1"),"Reading preference persistence missing.");
   must(html.includes('max-width:100%;margin-inline:0'),"Full-width article alignment missing.");
-  must((html.match(/class="nav-scenario"/g)||[]).length===7,"All seven shared rules need scenario tags.");
+  must((html.match(/class="nav-scenario"/g)||[]).length===8,"All eight shared rules need scenario tags.");
   for(const id of ["rule-15","rule-16","rule-17","rule-18","rule-20","rule-21"]){const body=byId.get(id)||"";must(/^<h1>[^<]+<\/h1><(?:figure|div) class="study-hero/.test(body),"Study hero not directly after title: "+id);}
   let offshore=byId.get("rule-5")||"";
   must((offshore.match(/<tbody>[\s\S]*?<\/tbody>/)?.[0].match(/<tr>/g)||[]).length===6,"Offshore project table missing or row count changed.");
