@@ -3,7 +3,7 @@
 公開參考連結，依主題分類。每筆保留原始網址、簡短用途和描述。私人紀錄不放在公開檔案。
 
 ## 研究方向
-- [#研究｜非 RTK 空拍正射圖](https://www.threads.com/@vinoisme/post/DhiCwVKmekq)：作者使用 DJI Mini 5 Pro 的 64 張道路空拍照片，搭配實測地面控制點、地形高差校正及街廓輔助對位，輸出 TWD97 GeoTIFF；尚未公布獨立檢核精度。
+- [#研究｜非 RTK 空拍正射圖](https://www.threads.com/@vinoisme/post/DhiCwVKmekq)：作者使用 DJI Mini 5 Pro 的 64 張道路空拍照片，搭配實測地面控制點、地形高差校正及街廓輔助對位，輸出 TWD97 GeoTIFF；尚未公布獨立檢核精度。[學習心得](research-non-rtk-orthomosaic.md)
   - 研究問題：AI 特徵匹配（例如 SuperPoint + LightGlue）搭配少量地面控制點，能否降低非 RTK 空拍正射圖變形與測量成本？
   - [道路控制點數量與配置（2020）](https://doi.org/10.3390/rs12152447)：2.1 km 道路，9–11 點交錯布設，平面 RMSE 約 2.8–2.9 cm，垂直約 5.5–5.7 cm。結果限於該研究案例。
   - [低成本 Mini 3 與 RTK 機型比較（2025）](https://ojs.sites.ufsc.br/index.php/fig/article/view/8830)：兩種工作流定位 RMS 11.02 cm、4.09 cm；各自搭配地面控制點、RTK。
@@ -11,7 +11,7 @@
   - [Cloud Control 攝影測量（2024）](https://isprs-annals.copernicus.org/articles/X-1-2024/191/2024/)：匹配新舊影像轉移控制點，供重複測圖參考。
   - [OpenDroneMap：地面控制點](https://docs.opendronemap.org/gcp/)：GCP 檔案格式及開源處理工具。
   - 初步實驗：固定同一組空拍原始照片、相機模型與飛行條件，比較傳統特徵與 AI 特徵在不同 GCP 數量和分布下的結果；以獨立檢核點計算平面／高程 RMSE，並紀錄拼接變形、算圖時間及外業成本。
-- [#研究｜Generative Fill 與點雲補洞](https://www.instagram.com/reel/Dgkb3izBPHk/)：新視角下的遮蔽區域補全、影像生成與攝影測量幾何一致性；生成區域需區分推測與實際量測，原影片未揭露具體演算法。
+- [#研究｜Generative Fill 與點雲補洞](https://www.instagram.com/reel/Dgkb3izBPHk/)：新視角下的遮蔽區域補全、影像生成與攝影測量幾何一致性；生成區域需區分推測與實際量測，原影片未揭露具體演算法。[學習心得](research-generative-fill.md)
 
 ## 建模技術
 - [MetaCloth｜布料與人體雙向物理回饋](https://www.threads.com/@kocpc/post/Dhh1-U2ilUI)：同一動作比較關閉與開啟布料力回饋，觀察衣領變形與垂直位移曲線。[原作者示範](https://x.com/MENGYIZHANG10/status/2137807935019598166)。

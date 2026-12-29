@@ -15,11 +15,12 @@ function validateWorkspace(html,mapHTML,foodJSON,beforeHTML=null,allowedChanges=
   must(html.includes("mira-reading-preferences-v1"),"Reading preference persistence missing.");
   must(html.includes('max-width:100%;margin-inline:0'),"Full-width article alignment missing.");
   must((html.match(/class="nav-scenario"/g)||[]).length===9,"All nine shared rules need scenario tags.");
-  const illustrated=["rule-15","rule-16","rule-17","rule-18","rule-20","rule-21","rule-24"];
+  const illustrated=["rule-15","rule-16","rule-17","rule-18","rule-20","rule-21","rule-24","rule-25","rule-26","rule-27"];
   for(const id of illustrated){const body=byId.get(id)||"";must(/^<h1>[^<]+<\/h1><p class="source">[\s\S]*?<\/p><(?:figure|div) class="study-hero/.test(body),"Title, source, and illustration order changed: "+id);must(!/<figure class="study-hero">\s*<a\b/.test(body),"Cover must not open image popup: "+id);}
   must(!html.includes("photo-window-bar"),"Decorative window toolbar remains.");
   must(html.includes("width:100%;max-width:880px;margin:0 0 1.15em"),"Plain left-aligned images missing.");
   let collection=byId.get("rule-12")||"";
+  for(const id of ["rule-25","rule-26"])must(collection.includes("href=\"#"+id+"\"")&&html.includes("research-tag\">#研究"),"Research note link/tag missing: "+id);
   for(const source of ["https://www.threads.com/@vinoisme/post/DhiCwVKmekq","https://www.instagram.com/reel/Dgkb3izBPHk/","https://doi.org/10.3390/rs12152447"])must(collection.includes(source),"Research reference missing: "+source);
   let offshore=byId.get("rule-5")||"";
   must((offshore.match(/<tbody>[\s\S]*?<\/tbody>/)?.[0].match(/<tr>/g)||[]).length===6,"Offshore project table missing or row count changed.");
