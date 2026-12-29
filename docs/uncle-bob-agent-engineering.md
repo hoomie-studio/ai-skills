@@ -8,7 +8,9 @@ Robert C. Martin（Uncle Bob）是《Clean Code》作者。2026 年 8 月與 9 �
 ## 摘要
 AI 的產出速度已超過人類逐行審查的速度，因此他將注意力移到模組、依賴關係和自動測試。核心是用可驗證的工程標準約束程式，而不是降低品質要求。
 
-![變異測試如何抓錯](assets/study-code-test.svg)
+![變異測試如何抓錯](assets/study-code-test.png)
+
+AI 生成示意。
 
 ## 如何確保程式品質？
 | 方法 | 用途 | 簡單例子 |
