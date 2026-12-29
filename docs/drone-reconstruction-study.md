@@ -4,7 +4,7 @@
 
 ![空拍多視角如何估計三維深度](assets/study-21-dialogue-v5.png)
 
-![從多視角空拍影格到三維模型](assets/study-21-technical-v5.png)
+![從多視角空拍影格到三維模型](assets/study-21-technical-v6.png)
 
 無人機繞著建築錄影時，影片中的同一個窗角會出現在不同位置。攝影測量（SfM）利用這些對應點估計相機位置和三維點的位置。STEP 以布魯塞爾的一棟建築為例，使用 95 秒空拍影片、12 張照片及公開 UrbIS 建築資料，讓 Claude Opus 5.6 撰寫和執行處理程式。
 
