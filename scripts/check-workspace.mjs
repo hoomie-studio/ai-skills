@@ -15,11 +15,11 @@ function validateWorkspace(html,mapHTML,foodJSON,beforeHTML=null,allowedChanges=
   must(html.includes("mira-reading-preferences-v1"),"Reading preference persistence missing.");
   must(html.includes('max-width:100%;margin-inline:0'),"Full-width article alignment missing.");
   must((html.match(/class="nav-scenario"/g)||[]).length===9,"All nine shared rules need scenario tags.");
-  for(const id of ["rule-15","rule-16","rule-17","rule-18","rule-20","rule-21"]){const body=byId.get(id)||"";must(/^<h1>[^<]+<\/h1><(?:figure|div) class="study-hero/.test(body),"Study hero not directly after title: "+id);}
-  must(html.includes("width:70%;max-width:740px;aspect-ratio:16/9"),"Compact media frame missing.");
-  must((html.match(/class="photo-window-bar"/g)||[]).length===7,"All seven cover frames need a browser-style toolbar.");
-  must((html.match(/class="photo-window-content"/g)||[]).length===7,"All seven cover frames need a smaller photo area.");
-  must(!/<figure class="study-hero photo-window">[\s\S]*?<div class="photo-window-content"><a\b/.test(html),"Cover must not open an image popup.");
+  const framed=["rule-15","rule-16","rule-17","rule-18","rule-20","rule-21","rule-24"];
+  for(const id of framed){const body=byId.get(id)||"";must(/^<div class="photo-window-bar"[^>]*>[\s\S]*?<div class="photo-window-address"><\/div><\/div><h1>[^<]+<\/h1><(?:figure|div) class="study-hero/.test(body),"Article window must contain toolbar, title, and cover in order: "+id);must((body.match(/class="photo-window-bar"/g)||[]).length===1,"Expected one toolbar: "+id);must(!/photo-window-body|photo-window-content|study-hero photo-window/.test(body),"Nested photo window remains: "+id);must(!/<figure class="study-hero">\s*<a\b/.test(body),"Cover must not open an image popup: "+id);}
+  must(html.includes("width:100%;max-width:900px"),"Narrow article window missing.");
+  must(html.includes("width:100%;max-width:none;aspect-ratio:16/9"),"Full article-width cover missing.");
+  must((html.match(/class="photo-window-bar"/g)||[]).length===framed.length,"Expected one toolbar per framed article.");
   let offshore=byId.get("rule-5")||"";
   must((offshore.match(/<tbody>[\s\S]*?<\/tbody>/)?.[0].match(/<tr>/g)||[]).length===6,"Offshore project table missing or row count changed.");
   for(const asset of ["case-offshore-monthly.png","case-offshore-spatial.png"])must(offshore.includes('src="assets/'+asset+'"'),"Offshore image missing: "+asset);
