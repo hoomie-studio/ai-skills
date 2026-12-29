@@ -6,7 +6,7 @@
 
 我喜歡參考案例裡可以走近工位的設計。看到某個角色在打字，就走過去看看它的任務和回覆；左邊有人等審核，也能一眼發現。
 
-![Agent 辦公室互動概念插圖](assets/study-agent-office.png)
+![都在打字，事情有進展嗎？](assets/study-agent-office.png?v=83ed5fc6)
 
 ## 開源案例
 | 案例 | 授權 | 可參考的功能 |
