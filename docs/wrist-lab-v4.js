@@ -87,7 +87,7 @@ function renderTree(){
    const b=document.createElement("button");b.className="node "+(key===best?"best":"")+" "+(key===activeMethod?"selected":"");
    b.dataset.key=key;b.title=METHODS[key].name;b.setAttribute("aria-pressed",key===activeMethod);
    b.setAttribute("aria-label",key+" "+METHODS[key].name+" "+(treeTask===1?"分割相似度 ":"平均絕對誤差 ")+fmt(treeScore(key),treeTask===1?3:2));
-   b.innerHTML='<span class="node-title"><span class="id">'+key+'</span> '+esc(shortNames[key])+'</span><span class="score">'+fmt(treeScore(key),treeTask===1?3:2)+(treeTask===1?"":" px")+(key===best?" · 最佳":"")+'</span>';
+   b.innerHTML='<span class="node-title"><span class="id">'+key+'</span> '+esc(shortNames[key])+'</span><span class="score">（'+fmt(treeScore(key),treeTask===1?3:2)+(treeTask===1?"":" px")+'）'+(key===best?" · 最佳":"")+'</span>';
    b.onclick=()=>chooseMethod(key);row.append(b);group.append(row);
   }
   tree.append(group);
@@ -99,7 +99,7 @@ $("tree-expand").onclick=()=>{expandedFamilies=expandedFamilies.size===families.
 function chooseMethod(k){
  activeMethod=k;const fi=families.findIndex(f=>f[1].includes(k));if(fi>=0 && [...families[fi][1]].sort(treeOrder)[0]!==k)expandedFamilies.add(fi);renderTree();
  const st=STATS[k];$("detail-id").textContent=k;
- $("detail-name").textContent=METHODS[k].name;
+ $("detail-name").textContent=METHODS[k].name+"（"+(treeTask===1?"分割相似度 "+fmt(treeScore(k),3):"平均絕對誤差 "+fmt(treeScore(k),2)+" px")+"）";
  $("detail-method").textContent=descriptions[k]||"傳統影像處理候選";
  const reasons=[];
  if(k===bestDice)reasons.push("第一題平均分割相似度最高");
@@ -112,7 +112,7 @@ function chooseMethod(k){
  html($("detail-stats"),[["平均分割相似度",fmt(st.diceMean,3)],["關節縫平均絕對誤差",fmt(st.maeMean)+" px"],["平均關節面偏差",fmt(st.locationMean)+" px"]].map(x=>'<div><span class="small muted">'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></div>').join(""));
 }
 for(const id of ["method-a","method-b"]){
- for(const k of keys){const o=document.createElement("option");o.value=k;o.textContent=k+" · "+METHODS[k].name;$(id).append(o);}
+ for(const k of keys){const o=document.createElement("option");o.value=k;o.textContent=k+" · "+METHODS[k].name+"（分割相似度 "+fmt(STATS[k].diceMean,3)+"／平均絕對誤差 "+fmt(STATS[k].maeMean,2)+" px）";$(id).append(o);}
  $(id).onchange=renderCompare;
 }
 $("method-a").value=bestDice;$("method-b").value=bestJSW===bestDice?bestLocation:bestJSW;
