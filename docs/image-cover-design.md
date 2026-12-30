@@ -50,6 +50,16 @@
 
 [學術詞彙總表](https://hoomie-studio.github.io/ai-skills/#glossary) · [程序式紋理圖解範例](https://hoomie-studio.github.io/ai-skills/#term-procedural-texture) · [字體母版：Baking](assets/glossary-baking-pixel.png) · [學習心得字體參考](assets/study-28-integrated-v9.png)
 
+## 學術詞彙：內文實際應用圖
+
+- 封面維持原有韓漫人物與技術圖；總覽維持原有像素圖示。以下規範只適用於詞彙詳細頁的正文配圖。
+- 優先選擇可直接看懂實際用途的真實照片、軟體操作截圖或擬真 3D 渲染圖。若來源沒有合適圖片，使用 GPT 生成原創寫實示意；不以像素插畫、裝飾性圖卡或人物對話取代正文應用圖。
+- 以同一個具體物件或建物展示應用前後、不同方法或參數的效果。比較圖保持視角、光線、材質與尺度一致，讓讀者直接看出改變的是哪個部分。
+- 例：參考 Blender 官方手冊 Displacement 的三種材質球效果，並列 Bump Only、Displacement Only、Displacement and Bump；用簡短圖說解釋表面細節與實際幾何輪廓差異。其他詞彙依其原理選擇相應情境，不硬套材質球。
+- 正文配圖放在對應解說段落旁或下方，圖說只說明各圖代表的內容與差異。引用圖附來源；生成示意不可冒充實測或原始研究成果。驗收時確認單看圖片就能辨識實際用途、方法結果與差異。
+
+[版式參考：Blender 官方手冊 Displacement](https://docs.blender.org/manual/en/latest/render/materials/components/displacement.html)
+
 ## 文章排版
 
 - 筆記、學習心得與規則頁以海報設計筆記及說話與進度回報為版面基準：白底、清楚字級、左側對齊，不添加模擬視窗、裝飾性外框、圓鈕或陰影；學術詞彙總表採專用復古控制台視窗，內文仍維持閱讀樣式。
