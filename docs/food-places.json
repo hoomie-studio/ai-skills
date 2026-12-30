@@ -380,5 +380,17 @@
     "post": "https://www.threads.com/@lai.foodie_/post/DhjtuNooPbI",
     "description": "土魠魚羹與炸小卷。",
     "plusCode": "7QJ2X5MV+PW"
+  },
+  {
+    "id": "shuigang-douhua",
+    "name": "水缸豆花",
+    "category": "冰品",
+    "city": "台南市",
+    "address": "台南市東區崇善路255號",
+    "lat": 22.9786392,
+    "lon": 120.2261082,
+    "link": "https://www.google.com/maps/search/?api=1&query=水缸豆花+台南&query_place_id=ChIJfaLTMZt2bjQRpK7zDbTjyL0",
+    "post": "https://www.threads.com/@oxygen0301/post/Dhh9MFoneI8",
+    "description": "傳統豆花、芋圓與豆漿豆花。"
   }
 ]
