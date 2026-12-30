@@ -1,0 +1,328 @@
+"""傳統影像處理：獨立分割三塊腕骨，從預測輪廓量測兩處關節間隙。
+預測只接收灰階影像；GT 與參考 JSW 由 evaluate.py 在預測之後讀取。
+"""
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
+from scipy.optimize import minimize
+from scipy.interpolate import CubicSpline
+from scipy.spatial import cKDTree
+
+BONES = ("Capitate", "Scaphoid", "Lunate")
+# 概略掌側腕骨分布。這是手工描述的通用形狀先驗，
+# 不是任何 GT 遮罩或醫師標註，也不依影像檔名改變。
+SHAPES = {
+    "Capitate": [(282,264),(305,249),(337,253),(360,274),(372,309),
+                 (360,347),(348,375),(332,394),(312,404),(291,400),
+                 (277,385),(272,351),(274,321),(272,292)],
+    "Scaphoid": [(201,356),(209,335),(237,321),(257,313),(271,323),
+                 (276,347),(270,368),(282,391),(274,407),(255,414),
+                 (231,400),(210,383)],
+    "Lunate": [(270,410),(292,406),(317,416),(345,415),(366,402),
+               (381,413),(382,433),(367,451),(338,458),(309,452),
+               (284,444),(270,431)]
+}
+
+# 第二輪：觀察少量開發例的投影重疊後，修正通用的大形狀假設。
+# 這些多邊形由人手概略畫出，不是從任何 GT 檔案讀取或複製。
+SHAPES_WIDE = {
+    "Capitate": [(282,268),(306,252),(348,248),(377,249),(389,268),
+                 (378,301),(366,341),(356,372),(337,392),(312,404),
+                 (291,399),(277,383),(274,352),(277,325),(273,294)],
+    "Scaphoid": [(188,349),(204,329),(236,317),(257,307),(275,324),
+                 (278,345),(302,353),(315,373),(307,407),(290,433),
+                 (264,424),(231,411),(206,389),(187,371)],
+    "Lunate": [(274,415),(279,391),(303,374),(331,373),(351,381),
+                (380,402),(398,422),(401,444),(378,461),(345,465),
+                (310,458),(287,445)]
+}
+
+# 每組參數對所有影像一致，讓版本之間可以公平比較。
+METHODS = {
+    "A0": dict(name="固定形狀", pose=False, radius=0, edge=0, smooth=0),
+    "A1": dict(name="全腕位置對齊", pose=True, radius=0, edge=0, smooth=0),
+    "B1": dict(name="位置對齊＋弱梯度", pose=True, radius=12, edge=.8, smooth=3),
+    "B2": dict(name="位置對齊＋中梯度", pose=True, radius=20, edge=1.0, smooth=3),
+    "B3": dict(name="位置對齊＋強梯度", pose=True, radius=30, edge=1.2, smooth=3),
+    "C1": dict(name="位置對齊＋暗縫優先", pose=True, radius=22, edge=.5, smooth=4),
+    "C2": dict(name="位置對齊＋梯度與暗縫", pose=True, radius=22, edge=1.0, smooth=4),
+    "D0": dict(name="修正重疊骨形", pose=False, radius=0, edge=0, smooth=0, wide=True),
+    "D1": dict(name="重疊骨形＋弱梯度", pose=False, radius=12, edge=.8, smooth=4, wide=True),
+    "D2": dict(name="重疊骨形＋梯度", pose=False, radius=20, edge=1., smooth=4, wide=True),
+    "D3": dict(name="重疊骨形＋暗縫", pose=False, radius=20, edge=.45, smooth=4, wide=True),
+    "D4": dict(name="重疊骨形＋小幅對齊＋梯度", pose="tight", radius=12, edge=.8, smooth=4, wide=True),
+    "D5": dict(name="重疊骨形＋個別骨頭位移", pose="local", radius=12, edge=.8, smooth=4, wide=True),
+    "E1": dict(name="重疊骨形＋雙向暗縫尋路", pose=False, radius=12, edge=.8, smooth=4, wide=True, seam=(22,8,0.6)),
+    "E2": dict(name="重疊骨形＋寬範圍暗縫", pose=False, radius=12, edge=.8, smooth=4, wide=True, seam=(36,13,.35)),
+    "E3": dict(name="小幅對齊＋暗縫尋路", pose="tight", radius=12, edge=.8, smooth=4, wide=True, seam=(26,10,.65)),
+    "E4": dict(name="暗縫＋寬梯度搜尋", pose=False, radius=12, edge=.8, smooth=4, wide=True, seam=(36,16,.35,"weak")),
+    "E5": dict(name="暗縫＋局部亮度恢復 60%", pose=False, radius=12, edge=.8, smooth=4, wide=True, seam=(36,16,.35,"rel60")),
+    "E6": dict(name="暗縫＋局部亮度恢復 75%", pose=False, radius=12, edge=.8, smooth=4, wide=True, seam=(36,16,.35,"rel75")),
+    "E7": dict(name="暗縫＋局部亮度恢復 90%", pose=False, radius=12, edge=.8, smooth=4, wide=True, seam=(36,16,.35,"rel90")),
+    "G1": dict(name="重疊骨形＋兩段暗縫細修", pose=False, radius=14, edge=.45, smooth=4, wide=True, second=8),
+    "G2": dict(name="重疊骨形＋寬暗縫細修", pose=False, radius=28, edge=.45, smooth=5, wide=True),
+    "G3": dict(name="重疊骨形＋窄暗縫細修", pose=False, radius=10, edge=.45, smooth=3, wide=True),
+}
+
+def load_gray(path):
+    """以分位數拉伸亮度，減少不同曝光的影響。"""
+    x = np.asarray(Image.open(path).convert("L"), dtype=float)
+    lo, hi = np.percentile(x, [1, 99])
+    return np.clip((x-lo) / max(hi-lo, 1), 0, 1)
+
+def closed_curve(vertices, n=96):
+    """等弧長取樣後，用週期樣條得到封閉輪廓。"""
+    p = np.asarray(vertices, dtype=float)
+    if np.linalg.norm(p[0]-p[-1]) > 0:
+        p = np.vstack([p, p[0]])
+    length = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
+    t = np.linspace(0, length[-1], n, endpoint=False)
+    return CubicSpline(length, p, bc_type="periodic")(t)
+
+def outward(p):
+    """順時針輪廓的切線轉 90 度，得到指向骨外的單位法向量。"""
+    tangent = np.roll(p,-1,axis=0) - np.roll(p,1,axis=0)
+    n = np.stack([tangent[:,1], -tangent[:,0]], axis=1)
+    n /= np.maximum(np.linalg.norm(n,axis=1,keepdims=True), 1e-6)
+    # 檢查方向；確保指向輪廓外部。
+    if np.mean(np.sum(n*(p-p.mean(axis=0)),axis=1)) < 0:
+        n = -n
+    return n
+
+def sample(img, p):
+    """線性插值讀取小數座標上的影像亮度。"""
+    return map_coordinates(img,[p[...,1],p[...,0]],order=1,mode="nearest")
+
+def affine(p, params):
+    """平移、旋轉、等比例縮放整組腕骨。"""
+    dx,dy,scale,angle = params
+    a=np.deg2rad(angle)
+    r=np.array([[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]])
+    center=np.array([303.,357.])
+    return (p-center)@r.T*scale+center+[dx,dy]
+
+def align_pose(img, shapes, tight=False):
+    """搜尋使輪廓內較亮、輪廓外較暗的共通腕骨位置。"""
+    g=gaussian_filter(img,2.4)
+    pts=np.vstack([p[::4] for p in shapes.values()])
+    normals=np.vstack([outward(p)[::4] for p in shapes.values()])
+    inner,outer=pts-6*normals,pts+6*normals
+    def loss(q):
+        pin,pout,p=affine(inner,q),affine(outer,q),affine(pts,q)
+        inside=sample(g,pin)
+        contrast=inside-sample(g,pout)
+        # 開放搜尋位置，但保留形狀與圖心附近的合理限制。
+        dx,dy,scale,angle=q
+        prior=.005*((dx/50)**2+(dy/40)**2+((scale-1)/.2)**2+(angle/15)**2)
+        dark=sample(g,p)
+        return -np.mean(contrast+.22*(inside-dark)) + prior
+    if tight:
+        # 只允許小位移；避免抓到相鄰骨頭的強邊界。
+        bounds=[(-24,24),(-24,24),(.88,1.12),(-9,9)]
+        def tight_loss(q):
+            dx,dy,scale,angle=q
+            return loss(q)+.02*((dx/24)**2+(dy/24)**2+((scale-1)/.12)**2+(angle/9)**2)
+        fit=minimize(tight_loss,(0,0,1,0),method="Powell",bounds=bounds,
+                     options={"maxiter":20,"xtol":.4,"ftol":1e-4})
+        return fit.x
+    centers=[]
+    for dx in (-36,0,36):
+        for dy in (-32,0,32):
+            for scale in (.90,1.04,1.16):
+                q=(dx,dy,scale,0)
+                centers.append((loss(q),q))
+    best=min(centers)[1]
+    bounds=[(-65,65),(-65,65),(.76,1.26),(-20,20)]
+    fit=minimize(loss,best,method="Powell",bounds=bounds,
+                 options={"maxiter":20,"xtol":.4,"ftol":1e-4})
+    return fit.x
+
+def normal_search(img,p,radius,edge,smooth,regularizer=.035):
+    """沿每個輪廓點的法線搜尋骨邊，平滑位移避免鋸齒。"""
+    n=outward(p)
+    offsets=np.arange(-radius,radius+1,2)
+    q=p[:,None,:]+offsets[None,:,None]*n[:,None,:]
+    g=gaussian_filter(img,1.4)
+    inside=sample(g,q-4*n[:,None,:])
+    outside=sample(g,q+4*n[:,None,:])
+    middle=sample(g,q)
+    # 邊界內較亮、邊界外較暗；暗縫位在輪廓附近。
+    # 位移代價不讓一個強反差點把整個骨頭拉錯位置。
+    score=edge*(inside-outside)+(.45 if edge>=.8 else 1.15)*(inside-middle)
+    score-=regularizer*(offsets/radius)**2
+    d=offsets[np.argmax(score,axis=1)].astype(float)
+    # 同一輪廓相鄰位移須連續。平滑後重新取樣。
+    d=gaussian_filter1d(d,smooth,mode="wrap")
+    return p+d[:,None]*n
+
+def predict(image, key, pose=None):
+    """只接受原始影像與方法代號，回傳三個獨立封閉輪廓。"""
+    spec=METHODS[key]
+    shapes={b:closed_curve((SHAPES_WIDE if spec.get("wide") else SHAPES)[b]) for b in BONES}
+    chosen_pose=spec["pose"]
+    if chosen_pose is True or chosen_pose=="tight":
+        pose = align_pose(image,shapes,tight=(chosen_pose=="tight")) if pose is None else pose
+        shapes={b:affine(p,pose) for b,p in shapes.items()}
+    if chosen_pose=="local":
+        g=gaussian_filter(image,2)
+        for b,p in shapes.items():
+            normals=outward(p)
+            def loss(q):
+                q=np.asarray(q)
+                inside=sample(g,p+q-5*normals)
+                outside=sample(g,p+q+5*normals)
+                return -(inside-outside).mean()+.025*np.sum((q/20)**2)
+            fit=minimize(loss,(0,0),method="Powell",bounds=[(-24,24),(-24,24)])
+            shapes[b]=p+fit.x
+    if spec["radius"]:
+        shapes={b:normal_search(image,p,spec["radius"],spec["edge"],spec["smooth"],
+                                .035 if spec.get("wide") else .018)
+                for b,p in shapes.items()}
+    if spec.get("second"):
+        shapes={b:normal_search(image,p,spec["second"],spec["edge"],spec["smooth"])
+                for b,p in shapes.items()}
+    return shapes
+
+def mask_from_curve(points, shape):
+    """封閉輪廓填滿成二值遮罩；不同骨頭可彼此重疊。"""
+    h,w=shape
+    mask=Image.new("1",(w,h))
+    ImageDraw.Draw(mask).polygon([tuple(x) for x in points],fill=1)
+    return np.asarray(mask,dtype=bool)
+
+def resample_curve(points, step=.5):
+    """沿曲線弧長以 0.5 px 等距取樣（老師指定公式）。"""
+    p=np.asarray(points,dtype=float)
+    length=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
+    keep=np.r_[True,np.diff(length)>1e-8]
+    length,p=length[keep],p[keep]
+    if len(p)<2:
+        raise ValueError("輪廓點不足，不能量測 JSW")
+    t=np.arange(0,length[-1]+1e-8,step)
+    return np.column_stack([np.interp(t,length,p[:,j]) for j in (0,1)])
+
+def jsw(a,b):
+    """雙向最近點距離平均，單位像素。"""
+    a,b=resample_curve(a),resample_curve(b)
+    return float((cKDTree(b).query(a)[0].mean()+cKDTree(a).query(b)[0].mean())/2)
+
+def facing_arc(p, other, fraction=.70):
+    """取面向相鄰骨頭的連續邊界，再截取中段量測範圍。"""
+    n=outward(p); axis=other.mean(axis=0)-p.mean(axis=0)
+    axis/=max(np.linalg.norm(axis),1e-8)
+    face=n@axis
+    dist=cKDTree(other).query(p)[0]
+    # 面向相鄰骨頭且距離近的點，當作關節面的中心。
+    rank=dist+22*(1-face)
+    center=int(np.argmin(rank))
+    # 向兩端延伸，遇到法線偏離方向便停止。
+    left=right=center
+    for _ in range(len(p)//3):
+        j=(left-1)%len(p)
+        if face[j]<-.08 or dist[j]>dist[center]+30: break
+        left=j
+    for _ in range(len(p)//3):
+        j=(right+1)%len(p)
+        if face[j]<-.08 or dist[j]>dist[center]+30: break
+        right=j
+    indices=[left]
+    while indices[-1]!=right and len(indices)<len(p):
+        indices.append((indices[-1]+1)%len(p))
+    arc=p[indices]
+    # 保留中段，避免關節端點造成最近距離偏高。
+    if len(arc)>5:
+        cut=int((1-fraction)*len(arc)/2)
+        arc=arc[cut:len(arc)-cut]
+    return arc if len(arc)>=2 else p[[(center-1)%len(p),center,(center+1)%len(p)]]
+
+def joint_contours(shapes, fraction=.70):
+    """從預測骨頭輪廓，找出兩組相對關節面。"""
+    c,s,l=(shapes[b] for b in BONES)
+    return {"C1":facing_arc(c,s,fraction),"S1":facing_arc(s,c,fraction),
+            "C2":facing_arc(c,l,fraction),"L2":facing_arc(l,c,fraction)}
+
+
+def seam_path(image, points, radius, penalty):
+    """沿預設的關節搜尋帶，找出連續的暗色路徑。
+
+    動態規劃：每步可以往左右移動少量像素；以累積代價
+    選擇一條明暗合理而且連續的曲線。
+    """
+    p=np.asarray(points,dtype=float)
+    axis=np.gradient(p,axis=0)
+    n=np.stack([axis[:,1],-axis[:,0]],axis=1)
+    n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-6)
+    offset=np.arange(-radius,radius+1,2)
+    q=p[:,None,:]+offset[None,:,None]*n[:,None,:]
+    fine=gaussian_filter(image,1.4)
+    local=fine-gaussian_filter(image,8)
+    # 暗縫相對周圍亮度低。因此 local 越負越好。
+    cost=sample(local,q)+penalty*.08*(offset/radius)**2
+    dp=cost.copy()
+    trace=np.zeros(dp.shape,dtype=int)
+    for i in range(1,len(p)):
+        for j in range(len(offset)):
+            lo,hi=max(0,j-2),min(len(offset),j+3)
+            previous=dp[i-1,lo:hi]+.017*np.abs(np.arange(lo,hi)-j)
+            k=lo+np.argmin(previous)
+            trace[i,j]=k
+            dp[i,j]+=previous[k-lo]
+    route=[int(np.argmin(dp[-1]))]
+    for i in range(len(p)-1,0,-1):
+        route.append(trace[i,route[-1]])
+    route=route[::-1]
+    d=gaussian_filter1d(offset[route].astype(float),1.4)
+    return p+d[:,None]*n,n
+
+def seam_edges(image, path, normals, max_width, mode="gradient"):
+    """從暗縫往兩側找亮暗轉折，得到兩條相對關節面。"""
+    image=gaussian_filter(image,1.2)
+    # 每一側獨立找梯度峰值，允許左右量測寬度不同。
+    dist=np.arange(2,max_width+1)
+    edges=[]
+    for side in (-1,1):
+        direction=normals*side
+        q=path[:,None,:]+dist[None,:,None]*direction[:,None,:]
+        delta=sample(image,q+direction[:,None,:])-sample(image,q-direction[:,None,:])
+        # 微弱的距離代價，避免把鄰近強邊當成關節邊。
+        if mode.startswith("rel"):
+            # 量測暗縫到外側亮骨的相對亮度恢復，避免曝光差異。
+            fraction=float(mode[3:])/100
+            profile=sample(image,q)
+            valley=sample(image,path)
+            plateau=np.percentile(profile[:,-5:],70,axis=1)
+            threshold=valley+fraction*np.maximum(plateau-valley,0)
+            found=profile>=threshold[:,None]
+            steps=dist[np.argmax(found,axis=1)].astype(float)
+            steps[~np.any(found,axis=1)]=dist[-1]
+        else:
+            score=delta-(.00008 if mode=="weak" else .0006)*(dist-5)**2
+            steps=dist[np.argmax(score,axis=1)].astype(float)
+        steps=gaussian_filter1d(steps,1.4)
+        edges.append(path+steps[:,None]*direction)
+    return edges
+
+def direct_joints(image, shapes, spec):
+    """Task 2 直接找關節面；不假設重疊的分割邊等於關節面。"""
+    radius,max_width,penalty=spec[:3]
+    mode=spec[3] if len(spec)>3 else "gradient"
+    c=shapes["Capitate"]
+    center=c.mean(axis=0)
+    # 依頭狀骨位置與大小推估兩組關節面搜尋帶。
+    w=np.ptp(c[:,0]);h=np.ptp(c[:,1])
+    t=np.linspace(0,1,44)
+    c_s=np.column_stack([center[0]-w*.38 + w*.20*t**2,
+                         center[1]+h*(-.04+.49*t)])
+    c_l=np.column_stack([center[0]+w*(-.04+.43*t),
+                         center[1]+h*(.46-.12*t**2)])
+    # C–S 的縫偏直立；C–L 偏橫向。分別在兩條搜尋帶找暗縫。
+    path,n=seam_path(image,c_s,radius,penalty)
+    a,b=seam_edges(image,path,n,max_width,mode)
+    # 根據關節面位置，靠頭狀骨的邊命名為 C1、C2。
+    if np.linalg.norm(a.mean(0)-center)>np.linalg.norm(b.mean(0)-center):
+        a,b=b,a
+    path,n=seam_path(image,c_l,radius,penalty)
+    d,e=seam_edges(image,path,n,max_width,mode)
+    if np.linalg.norm(d.mean(0)-center)>np.linalg.norm(e.mean(0)-center):
+        d,e=e,d
+    return {"C1":a,"S1":b,"C2":d,"L2":e}
