@@ -39,3 +39,8 @@ Lightweaverart 的《Datura – Ultra Cyberpunk》以人物特寫呈現賽博龐
 ## 同系列人物外型參考
 
 [Lightweaverart｜Datura 人物外型](https://www.instagram.com/reel/DhGT6xQt_Hh/)：黑髮齊瀏海、眼妝、面部比例與刺青；對照銀髮造型、瞳色與皮膚反光。 同為 AI 標記影片，不能據此判斷實際模型拓撲。
+
+
+## 其他人物建模參考
+
+[弎水（@vastxie）｜人物建模參考](https://x.com/vastxie/status/2135561185093460075)：人物建模參考，原貼內容尚未核實。
