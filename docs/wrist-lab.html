@@ -1,44 +1,39 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>手腕 X 光影像處理實驗</title><link rel="stylesheet" href="wrist-lab-v2.css"><script defer src="wrist-lab-v3.js"></script></head><body class="wrist-standalone"><main><p><a href="index.html#case-wrist">返回 MIRA Workspace</a></p><div id="wrist-lab" class="wrist-lab">
-<h1>手腕 X 光影像處理實驗</h1>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>手腕 X 光影像處理實驗</title><link rel="stylesheet" href="wrist-lab-v4.css"><script defer src="wrist-lab-v4.js"></script></head><body class="wrist-standalone"><main><p><a href="index.html#case-wrist">返回 MIRA Workspace</a></p><div id="wrist-lab" class="wrist-lab">
+<h1>從手腕 X 光找到骨頭，量出關節間隙</h1>
 <p class="wrist-source">影像處理期末專案　｜　20 張右手 X 光・650 × 650 像素</p>
-<h2>我們要從 X 光找到什麼？</h2>
-<p>在手腕的 X 光中，骨頭通常較亮，骨頭之間的關節縫較暗。難處在於 X 光把立體骨骼投影成一張平面影像，幾塊骨頭的輪廓可能互相重疊，單靠亮度或一條邊線就不一定能分辨。</p>
-<p>老師提供 20 張影像，以及每張影像的三塊骨頭標註、四條關節面輪廓及兩個參考寬度。這次要寫一支程式，拿到一張新的影像就能完成下列兩件事，只使用傳統影像處理和基礎演算法。</p>
-<div class="task-pair">
- <div><h3>第一題｜把三塊腕骨圈出來</h3><p>找頭狀骨、舟狀骨、月狀骨各自的輪廓，輸出三張遮罩（Binary Mask）。遮罩是一張只分骨頭和背景的黑白圖，三張可以重疊。</p>
- <ul class="anatomy-key"><li><i style="background:#57dcf8"></i>頭狀骨 Capitate（C）：手腕中央偏掌側。</li><li><i style="background:#f4d961"></i>舟狀骨 Scaphoid（S）：手腕靠拇指側。</li><li><i style="background:#f19ce0"></i>月狀骨 Lunate（L）：中央、頭狀骨的近端。</li></ul></div>
- <div><h3>第二題｜量兩處骨頭之間的縫</h3><p>在第一處找頭狀骨與舟狀骨相對的關節面，在第二處找頭狀骨與月狀骨相對的關節面。</p><ul><li>頭狀骨—舟狀骨（C–S）：找 C1 和 S1 兩條面向彼此的輪廓。</li><li>頭狀骨—月狀骨（C–L）：找 C2 和 L2。</li></ul><p>取相對的兩條輪廓之間的平均最近距離，算出關節間隙寬度（Joint Space Width, JSW），單位是像素。</p></div>
+<p>老師的題目是用影像處理找出三塊腕骨，再量出兩處骨頭之間的縫有多寬。每張 X 光都附有老師圈出的骨頭範圍、關節面及參考縫寬。這些標註（Ground Truth，GT）用來比對結果；預測程式只讀 X 光，最後還要能處理課堂上的新影像。</p>
+<h2>第一題：從亮暗變化找出骨頭</h2>
+<p>看手腕 X 光，骨頭通常比較亮，骨頭之間的縫隙較暗。但這是立體骨頭的平面投影，三塊腕骨會有重疊。如果只依亮度分割，隔壁骨頭可能被圈在一起。</p>
+<ul class="anatomy-key"><li><i style="background:#57dcf8"></i>頭狀骨（Capitate）：手腕中央、靠掌骨的一側。</li><li><i style="background:#f4d961"></i>舟狀骨（Scaphoid）：靠拇指側。</li><li><i style="background:#f19ce0"></i>月狀骨（Lunate）：頭狀骨下方、較靠前臂。</li></ul>
+<p>第一個做法，是畫出三塊概略輪廓，再套到每張影像上。假如這三塊骨頭每次都出現在同一個位置，固定輪廓就能省下很多工作；實際上手腕的位置和角度都會變，因此固定輪廓並不準，平均重疊相似度係數（Dice，以下簡稱分割相似度）只有 0.598。</p>
+<p><b>分割相似度怎麼看？</b> 如果老師圈了 100 個像素、程式圈了 90 個，兩者重疊 80 個，分割相似度就是 2 × 80 ÷ (100 + 90) = 0.842。越接近 1，圈出的骨頭與老師的標註越相似。</p>
+<p>於是讓輪廓上的每一點往骨頭內外找亮暗交界，藉此修正原本的形狀。但某個點剛好遇到相鄰骨頭的暗縫時，就可能被拉到另一塊骨頭。沿暗縫逐點修邊（G2）比固定輪廓好，平均分割相似度 到了 0.792，月狀骨仍只有 0.718。</p>
+<p>Jantan 等人（2019）的腕骨分割研究給了另一個做法：一條骨邊是連續的曲線，與其讓每個點各自選擇最明顯的邊緣，不如同時考慮相鄰點之間的位置關係。我沿用這個概念，在自動估計的輪廓附近搜尋，讓相鄰點不能突然跳太遠，再找出整條代價最小的路徑。這種作法稱為動態規劃（DP）。三塊腕骨改用這個方式（H1）後，平均分割相似度提高到 0.831。</p>
+<h3>月狀骨仍需先找對位置</h3>
+<p>第 16 張影像中，上一版的月狀骨分割結果整塊偏左下約 59 像素，只靠修正邊緣仍會找錯。因此先讓整塊月狀骨輪廓移動，依影像的亮暗反差找到較合理的位置，再用連續找邊修正（H8）。在第 16 張，分割相似度由 0.170 提升到 0.933；但第 8 張又發生輪廓偏左下、抓到相鄰骨邊的問題，分割相似度降至 0.381。</p>
+<div class="evidence-area">
+ <div class="evidence-controls"><div><label for="dataset-top" class="file-picker">選擇私人 X 光與實驗資料</label> <input type="file" class="file-input" id="dataset-top" accept="application/json,application/gzip,.json,.gz,.json.gz"></div><span id="load-status-top" class="status" role="status">選擇 34 種候選的 .json.gz 資料檔</span></div>
+ <div class="evidence-actions"><button id="evidence-good" aria-pressed="true">第 16 張・改善案例</button><button id="evidence-bad" aria-pressed="false">第 8 張・失敗案例</button></div>
+ <p class="evidence-caption">下方比較同一張實際影像，只顯示月狀骨；粉色線是程式預測，白色點是老師標註。看輪廓是否圈到同一塊骨頭。</p>
+ <div class="evidence-grid">
+  <figure><canvas id="evidence-a" width="340" height="340" aria-label="舊方法的月狀骨預測"></canvas><div id="evidence-placeholder-a" class="evidence-placeholder">匯入私人資料後顯示影像</div><figcaption>逐點沿暗縫找邊（G2）<strong id="evidence-score-a">分割相似度 0.170</strong></figcaption></figure>
+  <figure><canvas id="evidence-b" width="340" height="340" aria-label="新方法的月狀骨預測"></canvas><div id="evidence-placeholder-b" class="evidence-placeholder">匯入新版資料後顯示影像</div><figcaption>先定位，再連續找邊（H8）<strong id="evidence-score-b">分割相似度 0.933</strong></figcaption></figure>
+ </div>
 </div>
-<p>老師的人工標註（Ground Truth，GT）只在演算法設計與驗收時作為參考，程式預測時只讀入 X 光，不讀標註。最後的課堂 DEMO 要能處理老師新提供的影像。</p>
-<h2>怎樣知道結果做得好不好？</h2>
-<div class="table-wrap"><table class="guide"><thead><tr><th>指標</th><th>如何判斷</th><th>數字範例</th></tr></thead><tbody>
-<tr><td><b>Dice</b><br>分割重疊度<br>越接近 1 越好</td><td>計算預測遮罩與老師標註的重疊程度。三塊骨頭各有一個分數，0 表示完全不重疊，1 表示完全相同。</td><td>標註 100 個像素、預測 90 個、重疊 80 個。Dice = 2 × 80 ÷ (100 + 90) = 0.842。</td></tr>
-<tr><td><b>AE</b><br>單張絕對誤差<br>越接近 0 越好</td><td>用預測的關節縫寬度和參考寬度相比，差多少像素就記多少。</td><td>預測寬 8 px、參考寬 10 px，AE = |8 − 10| = 2 px。</td></tr>
-<tr><td><b>MAE</b><br>平均絕對誤差<br>越接近 0 越好</td><td>將多張影像的 AE 取平均；兩處關節縫分別計算。較寬或較窄都會計入誤差。</td><td>三張影像的 AE 分別是 1、2、3 px，MAE = (1 + 2 + 3) ÷ 3 = 2 px。</td></tr>
-<tr><td><b>關節面位置偏差</b><br>越小越好</td><td>把預測的四條輪廓和標註輪廓逐條比較距離，用來檢查有沒有量錯位置。</td><td>兩條線即使量出的縫寬相同，也可能整組偏離正確位置，因此仍要看輪廓疊圖。</td></tr>
-</tbody></table></div>
-<p>作業要求沒有指定固定及格門檻。第一題首要看三塊骨頭各自的 Dice；第二題要同時看兩處關節縫的 MAE 和畫在影像上的實際位置。</p>
-<h2>從文獻找到可嘗試的方法</h2>
-<p>Manos 等人（1994）利用區域生長與合併，從腕部 X 光的灰階變化找出骨頭區域。這說明亮暗差可以作為傳統影像處理的線索；本次未直接重製該文的區域合併演算法。</p>
-<p>Jantan 等人（2019）以頭狀骨等初始位置估計骨頭區域，沿極座標方向檢查梯度，再用動態規劃尋找連續輪廓。我們的 H1–H8 將這個「相鄰輪廓點一起判斷」的想法移到自動取得的輪廓法線搜尋，不再逐點獨立挑最暗處；原文使用不同年齡的影像且有人工種子，不能直接比較分數。</p>
-<p>Huo 等人（2017）分段搜尋關節縫與相對關節面，50 張有 48 張找到正確路徑，90% 的關節相對誤差低於 20%，平均相對誤差低於 10%。本次 E、J 分支採用連續尋找暗縫、再由兩側亮度找關節面的概念。量測公式與資料仍以老師要求為準。</p>
-<ul class="paper-links"><li><a href="https://doi.org/10.1016/0169-2607(94)90074-4">Manos et al.（1994）腕骨區域生長</a></li><li><a href="https://doi.org/10.18517/ijaseit.9.1.4455">Jantan et al.（2019）連續輪廓與動態規劃</a></li><li><a href="https://doi.org/10.1109/TBME.2017.2659223">Huo et al.（2017）腕關節間隙量測</a></li></ul>
-<h3>文獻的表現可以當作什麼參考？</h3>
-<p>Jantan 的 Table II 用 Jaccard（IoU）衡量預測和標註的重疊；老師要求的 Dice 是另一種重疊指標。為了看清差距，逐張 Dice 以 Jaccard = Dice ÷ (2 − Dice) 換算後，才算 20 張平均與樣本標準差。</p>
-<div class="table-wrap"><table><thead><tr><th>方法（Jaccard，%）</th><th>頭狀骨</th><th>舟狀骨</th><th>月狀骨</th></tr></thead><tbody><tr><td>Jantan（2019）DP-GICOV</td><td>91.68 ± 6.88</td><td>88.73 ± 7.27</td><td>85.01 ± 8.21</td></tr><tr><td>原 G2</td><td>76.23 ± 12.09</td><td>67.68 ± 14.75</td><td>58.14 ± 17.85</td></tr><tr><td>目前 H8</td><td>81.12 ± 14.45</td><td>75.37 ± 17.66</td><td>68.22 ± 19.94</td></tr></tbody></table></div>
-<p>原研究使用 5–8 歲兒童的 20 張影像且含人工給定初始點。這份作業的影像與流程不同，文獻指出成熟方法曾達到的表現，不能當成同一測試的及格門檻。Huo 的平均相對誤差低於 10% 亦為參考，現有方法仍有進步空間。</p>
-<h2>目前實驗結果</h2>
-<p>先測固定骨形，接著試整組對齊、亮暗轉折的骨邊搜尋、利用暗縫修正輪廓，最後獨立找兩處關節縫。34 種候選各處理 20 張影像，共 680 次預測；分割和量測各自選表現最好的方法。</p>
-<div class="result-summary"><span id="method-count" class="badge"></span><a href="wrist-lab.html?v=20261230c" target="_blank" rel="noopener" class="standalone-link">獨立全畫面</a></div>
-<div class="summary" id="summary"></div><p class="result-hint">第一題 H8 的三骨 Dice 分別為 0.888、0.847、0.793，平均從 G2 的 0.792 提升至 0.843。第二題 J3 的 MAE 為 1.57、1.46 px，平均 1.51 px；J2 的平均寬度誤差 1.56 px，關節面位置偏差則更小。</p>
-<h3>為什麼要再改月狀骨？</h3>
-<p>早期 G2 容易在月狀骨位置偏移時，把相鄰骨頭一起圈進來。第 16 張最明顯：月狀骨 Dice 只有 0.170，預測中心偏左下約 59 px。H8 先依影像的亮暗反差平移月狀骨，再一起選相鄰輪廓點的位置，第 16 張 Dice 提升至 0.933。第 8 張仍只有 0.381，月狀骨預測輪廓中心偏標註左下約 41 px，吸附到靠舟狀骨的邊界；第 12 張也出現偏左上的錯配。</p>
-<h3>兩種關節間隙量測選擇</h3>
-<div class="table-wrap"><table class="guide"><thead><tr><th>方法</th><th>關節縫 MAE（C–S／C–L）</th><th>四條關節面位置偏差平均</th></tr></thead><tbody>
-<tr><td>原 E5<br>兩縫均 60% 亮度</td><td>1.53／2.07 px<br>相對誤差 16.47%／16.58%</td><td>6.19 px</td></tr>
-<tr><td>J2<br>兩縫分用 60%／75%</td><td>1.53／1.58 px<br>相對誤差 16.47%／13.50%</td><td>6.04 px</td></tr>
-<tr><td>J3<br>先用連續分割定位</td><td>1.57／1.46 px<br>相對誤差 17.14%／12.45%</td><td>6.49 px</td></tr></tbody></table></div>
-<p>J3 的平均寬度誤差最低；J2 的四條關節面位置偏差更小。老師同時檢查寬度與位置，這兩個版本都保留比較。J2 各關節面偏差為 C1 4.76、S1 5.80、C2 6.09、L2 7.53 px；J3 則為 4.52、5.61、7.18、8.64 px。</p>
+<p>這個結果說明，連續找邊改善了頭狀骨和舟狀骨，但月狀骨定位仍有錯配。H8 的三骨平均分割相似度 為 0.843，月狀骨由 0.718 提高至 0.793。後續要先改善初始位置，再調整找邊方法。</p>
+<details><summary>與文獻的分割結果比較</summary><p>Jantan 等人（2019）用交並比（Jaccard / IoU）衡量骨頭的重疊。因為老師要求分割相似度，我先逐張以交並比 = 分割相似度 ÷（2 − 分割相似度）換算，再算 20 張平均與樣本標準差。</p>
+<div class="table-wrap"><table><thead><tr><th>方法（交並比 %）</th><th>頭狀骨</th><th>舟狀骨</th><th>月狀骨</th></tr></thead><tbody><tr><td>Jantan 原文 Table II（DP-GICOV）</td><td>91.68 ± 6.88</td><td>88.73 ± 7.27</td><td>85.01 ± 8.21</td></tr><tr><td>原方法 G2</td><td>76.23 ± 12.09</td><td>67.68 ± 14.75</td><td>58.14 ± 17.85</td></tr><tr><td>目前 H8</td><td>81.12 ± 14.45</td><td>75.37 ± 17.66</td><td>68.22 ± 19.94</td></tr></tbody></table></div>
+<p>原研究是 5–8 歲兒童的 20 張影像且有人為給定初始點，這份作業則要求自動處理新影像。方法與資料不同，文獻數值可作為進步方向，不能當成作業固定的及格線。</p></details>
+<h2>第二題：找關節面，再量出縫寬</h2>
+<p>分割出骨頭還不代表能量出關節縫。X 光有骨頭重疊，如果直接取分割外框的距離，可能會量到錯誤的位置。老師要的是兩處關節：頭狀骨與舟狀骨這一組（C–S），要找 C1、S1 兩條相對邊界；頭狀骨與月狀骨這一組（C–L），則找 C2、L2。</p>
+<p>Huo 等人（2017）研究如何順著關節縫追蹤兩條相對關節面，於 50 張影像中有 48 張找到正確路徑，平均相對誤差低於 10%。我把這個思路用在頭狀骨附近：先沿預期關節位置找一條連續的暗線，再朝暗線的兩側找骨頭亮起來的位置，最後取兩條邊界的雙向平均最近距離。依老師公式沿曲線每 0.5 像素等距取樣，量得的數字就是關節間隙寬度（JSW）。</p>
+<p><b>平均絕對誤差怎麼看？</b> 如果某張的參考縫寬是 10 像素，程式量出 8 像素，單張絕對誤差（AE）是 2 像素；把多張的絕對誤差取平均，便是平均絕對誤差（MAE），越小越好。兩條邊界即使一起移錯地方也可能保有相同的寬度，所以還要看四條關節面的實際位置。</p>
+<p>同一個亮度門檻不一定適用每一處關節。原先兩側都用局部亮度差的 60% 找骨邊（E5），平均絕對誤差 1.80 像素。從實驗發現頭狀骨—月狀骨的縫用 75% 比 60% 合適，因此改成兩處分別採 60% 與 75%（J2）。再使用第一題連續找邊的頭狀骨作為關節搜尋起點（J3）。J3 的寬度誤差最低，但 J2 的關節面位置偏差更小，兩者都保留。</p>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>頭狀—舟狀骨平均誤差</th><th>頭狀—月狀骨平均誤差</th><th>位置偏差平均</th></tr></thead><tbody><tr><td>原 E5</td><td>1.53 px</td><td>2.07 px</td><td>6.19 px</td></tr><tr><td>J2 兩縫不同門檻</td><td>1.53 px</td><td>1.58 px</td><td>6.04 px</td></tr><tr><td>J3 連續分割定位</td><td>1.57 px</td><td>1.46 px</td><td>6.49 px</td></tr></tbody></table></div>
+<details><summary>相對誤差與各關節面偏差</summary><p>相對誤差是逐張用絕對誤差除以老師的參考縫寬後平均。Huo 等人的結果為另一組研究的參考，不能直接當成老師的合格門檻。</p><div class="table-wrap"><table><thead><tr><th>方法</th><th>兩處相對誤差</th><th>C1</th><th>S1</th><th>C2</th><th>L2</th></tr></thead><tbody><tr><td>E5</td><td>16.47%／16.58%</td><td>4.76</td><td>5.80</td><td>5.86</td><td>8.34</td></tr><tr><td>J2</td><td>16.47%／13.50%</td><td>4.76</td><td>5.80</td><td>6.09</td><td>7.53</td></tr><tr><td>J3</td><td>17.14%／12.45%</td><td>4.52</td><td>5.61</td><td>7.18</td><td>8.64</td></tr></tbody></table></div><p class="small">四條關節面偏差均以像素計算。每條先求預測輪廓與標註輪廓的雙向平均最近距離，再平均所有影像。</p></details>
+<h2>實驗結果</h2>
+<p>以上各步驟共形成 34 種候選，各處理 20 張影像，合計 680 次預測。分割與關節寬度分開選方法。這份資料影像不多，因此後面把全部 4,845 種不同的四張測試組合都算一遍，確認方法遇到不同影像時的表現。</p>
+<div class="result-summary"><span id="method-count" class="badge"></span><a href="wrist-lab.html?v=20261230d" target="_blank" rel="noopener" class="standalone-link">獨立全畫面</a></div><div class="summary" id="summary"></div>
 <section class="section" aria-labelledby="tree-title">
   <div class="heading"><h2 id="tree-title">實驗樹</h2></div>
   <p>每一個分支代表一種嘗試。點選方法可了解做法、實測結果及程式碼，也能將該方法放進左右影像比較。</p>
@@ -49,43 +44,45 @@
 </section>
 <section class="section" id="compare-section">
   <div class="heading"><h2>同一張 X 光，比較兩種方法</h2><span class="status" id="load-status" role="status" aria-live="polite"></span></div>
-  <p>從左右選單選出兩種方法；兩欄共用同一張影像。打開老師標註的輪廓（GT），可以直接比較骨頭位置和關節縫是否正確。</p>
+  <p>從左右選單選出兩種方法；兩欄共用同一張影像。打開老師標註的輪廓，可以直接比較骨頭位置和關節縫是否正確。</p>
   <div class="controlbar">
-    <label for="dataset">私人實驗資料 <input type="file" id="dataset" accept="application/json,application/gzip,.json,.gz,.json.gz"></label>
+    <label class="file-picker" for="dataset">選擇私人實驗資料</label><input class="file-input" type="file" id="dataset" accept="application/json,application/gzip,.json,.gz,.json.gz">
     <label for="image-id">影像 <select id="image-id" aria-label="選擇測試影像"></select></label><label for="view-zoom">視野 <select id="view-zoom"><option value="full">全圖</option><option value="wrist">腕骨放大</option></select></label>
     <button id="prev-image" title="前一張">←</button><button id="next-image" title="下一張">→</button>
   </div>
-  <div class="toggle"><label><input type="checkbox" id="show-masks" checked>三塊骨骼遮罩</label><label><input type="checkbox" id="show-joints" checked>四條量測關節面</label><label><input type="checkbox" id="show-gt">老師的標註輪廓（GT）</label></div>
+  <div class="toggle"><label><input type="checkbox" id="show-masks" checked>三塊骨骼遮罩</label><label><input type="checkbox" id="show-joints" checked>四條量測關節面</label><label><input type="checkbox" id="show-gt">老師的標註輪廓</label></div>
   <div class="compare">
     <article class="pane"><div class="pane-head"><label for="method-a">方法 A</label><select id="method-a" aria-label="左側方法"></select></div><div class="canvas-wrap"><canvas id="canvas-a" width="650" height="650" aria-label="左側方法結果"></canvas><div class="placeholder" id="placeholder-a">請匯入私人實驗資料<br>原圖與預測疊圖將在此顯示</div></div><div class="metric-grid" id="metric-a"></div></article>
     <article class="pane"><div class="pane-head"><label for="method-b">方法 B</label><select id="method-b" aria-label="右側方法"></select></div><div class="canvas-wrap"><canvas id="canvas-b" width="650" height="650" aria-label="右側方法結果"></canvas><div class="placeholder" id="placeholder-b">請匯入私人實驗資料<br>與左欄使用相同影像</div></div><div class="metric-grid" id="metric-b"></div></article>
   </div>
-  <div class="legend-colors"><span><i class="swatch" style="background:#57dcf8"></i>頭狀骨</span><span><i class="swatch" style="background:#f4d961"></i>舟狀骨</span><span><i class="swatch" style="background:#f19ce0"></i>月狀骨</span><span><i class="swatch" style="background:#7ee5a9"></i>關節面（C1/S1、C2/L2）</span><span><i class="swatch" style="background:#fff"></i>老師標註（白色虛線／點）</span></div>
-  <p class="small muted">H8 的分割平均 Dice 最高，J3 的寬度平均誤差最低；J2 關節面位置更接近老師標註。原始影像與標註保存在私人資料檔。使用新版 34 種候選的 .json.gz 直接選檔，不必解壓縮；舊版也可讀取原 23 種方法。</p>
+  <div class="legend-colors"><span><i class="swatch" style="background:#57dcf8"></i>頭狀骨</span><span><i class="swatch" style="background:#f4d961"></i>舟狀骨</span><span><i class="swatch" style="background:#f19ce0"></i>月狀骨</span><span><i class="swatch" style="background:#7ee5a9"></i>相對關節面輪廓</span><span><i class="swatch" style="background:#fff"></i>老師標註（白色虛線／點）</span></div>
+  <p class="small muted">H8 的分割平均分割相似度 最高，J3 的寬度平均誤差最低；J2 關節面位置更接近老師標註。原始影像與標註保存在私人資料檔。使用新版 34 種候選的 .json.gz 直接選檔，不必解壓縮；舊版也可讀取原 23 種方法。</p>
 </section>
 <section class="section">
   <div class="heading"><h2>各方法實測結果</h2><span class="small muted">每種方法均處理 20 張課程影像</span></div>
-  <div class="table-wrap"><table id="ranking"><thead><tr><th>方法</th><th>頭狀骨<br>Dice</th><th>舟狀骨<br>Dice</th><th>月狀骨<br>Dice</th><th><button data-sort="diceMean">平均 Dice ↑</button></th><th>頭狀—舟狀骨<br>MAE（px）</th><th>頭狀—月狀骨<br>MAE（px）</th><th><button data-sort="maeMean">平均 MAE ↓</button></th><th><button data-sort="locationMean">關節面位置偏差 ↓</button><br>px</th></tr></thead><tbody></tbody></table></div>
-  <p class="small muted">Dice 是分割與 GT 的重疊程度，越接近 1 越好；MAE 是 JSW 量測的平均絕對誤差，越接近 0 越好。位置偏差另以四條預測輪廓與 GT 的雙向平均距離計算，避免只追求相似寬度卻找錯位置。</p>
+  <div class="table-wrap"><table id="ranking"><thead><tr><th>方法</th><th>頭狀骨<br>分割相似度</th><th>舟狀骨<br>分割相似度</th><th>月狀骨<br>分割相似度</th><th><button data-sort="diceMean">平均分割相似度 ↑</button></th><th>頭狀—舟狀骨<br>平均絕對誤差（px）</th><th>頭狀—月狀骨<br>平均絕對誤差（px）</th><th><button data-sort="maeMean">平均絕對誤差 ↓</button></th><th><button data-sort="locationMean">關節面位置偏差 ↓</button><br>px</th></tr></thead><tbody></tbody></table></div>
+  <p class="small muted">分割相似度是分割與老師標註的重疊程度，越接近 1 越好；平均絕對誤差是關節縫寬度量測的平均絕對誤差，越接近 0 越好。位置偏差另以四條預測輪廓與老師標註的雙向平均距離計算，即使寬度相似，位置也可能不同。</p>
 </section>
 <section class="section">
   <div class="heading"><h2>全部測試組合：C(20, 4) = 4,845</h2><span class="small muted">固定候選，測試組不參與選方法</span></div>
   <p>20 張影像不多，固定抽 4 張測試可能剛好抽到容易做的圖。為了比較方法在不同組合下的表現，將所有 4 張一組的組合輪流拿來測試，總共 4,845 組。每次只用剩餘的 16 張挑方法，再算保留的 4 張的分數。</p>
-  <div class="cv-flow"><div class="flow"><b>分成 16 + 4</b><span>逐一列舉 4 張測試影像</span></div><div class="flow"><b>開發集／16 張</b><span>選最大 Dice；另選最小 MAE</span></div><div class="flow"><b>測試集／4 張</b><span>方法選定後才取分數，彙總表現</span></div></div>
+  <div class="cv-flow"><div class="flow"><b>分成 16 + 4</b><span>逐一列舉 4 張測試影像</span></div><div class="flow"><b>開發集／16 張</b><span>選最大分割相似度；另選最小平均絕對誤差</span></div><div class="flow"><b>測試集／4 張</b><span>方法選定後才取分數，彙總表現</span></div></div>
   <div class="cv-metrics" id="cv-stats"></div><p><b>如何讀表：</b>平均值代表多種分組的整體表現；標準差代表各種分組的波動。最差值可提醒我們，即使平均表現不錯，遇到某些影像仍可能分割不準或量測誤差較大。</p><p class="small" id="cv-frequency"></p>
   <h3 style="margin-top:20px">檢視任一組合</h3>
   <div class="fold-control"><button id="prev-fold">上一組</button><label for="fold-no">第 <input id="fold-no" type="number" min="1" max="4845" value="1"> / 4,845 組</label><button id="next-fold">下一組</button><button id="download-cv" type="button">下載完整組合 CSV</button></div>
   <div class="fold-grid" id="fold-info"></div>
   <h3 style="margin-top:19px">五折交叉驗證（固定亂數種子 42）</h3>
   <p class="small muted">將全部影像分成五組，每組 4 張。五次測試中，每張影像只當一次測試，其他 16 張用來選方法；這是另一種較容易檢查的分組方式。</p>
-  <div class="table-wrap"><table id="five-fold"><thead><tr><th>折</th><th>測試影像</th><th>第一題方法</th><th>平均 Dice</th><th>第二題方法</th><th>C–S MAE</th><th>C–L MAE</th></tr></thead><tbody></tbody></table></div>
+  <div class="table-wrap"><table id="five-fold"><thead><tr><th>折</th><th>測試影像</th><th>第一題方法</th><th>平均分割相似度</th><th>第二題方法</th><th>頭狀—舟狀骨平均誤差</th><th>頭狀—月狀骨平均誤差</th></tr></thead><tbody></tbody></table></div>
   <p class="small muted">不同的四張組合會重複使用同一影像，這 4,845 組並不是 4,845 張獨立樣本。候選設計曾觀察課程例圖 0、1、3、5、7、9，後續復核曾檢視第 8、16、19 等低分樣本，亦查看過 20 張的整體分數，因此目前的數據代表既有資料中的穩定程度，老師新提供的 DEMO 影像才是獨立檢核。</p>
 </section>
 <section class="section" id="code-section">
-  <div class="heading"><h2>可讀、可執行的 Python</h2><span class="small muted">傳統影像處理；預測不讀 GT</span></div>
-  <ol class="note-list"><li><b>亮度正規化：</b>將影像較暗和較亮的區間拉伸到相同亮度尺度，減少不同曝光造成的差異。</li><li><b>分割：</b>通用腕骨形狀先驗，從輪廓每一點向內外搜尋亮暗轉折或暗縫；三塊遮罩獨立，因此可重疊。</li><li><b>關節面：</b>獨立找出兩組暗色關節縫，再沿暗縫垂直方向找兩側骨頭的亮度轉折，不直接把分割外輪廓當作關節面。</li><li><b>量測：</b>四條輪廓按 0.5 px 弧長重新取樣，取雙向最近點距離平均。</li><li><b>評估：</b>預測完成才讀 GT，計算各骨 Dice、兩組 AE/MAE 及輪廓位置偏差。</li></ol>
-  <div class="code-actions"><button data-code="demo" class="primary">精簡 DEMO（H8 + J3）</button><button data-code="balanced">位置較平衡（H8 + J2）</button><button data-code="predictor">所有候選方法</button><button data-code="evaluation">評估與 4,845 組驗證</button><button id="save-code">下載目前程式</button></div><pre id="code-text" tabindex="0" aria-label="Python 原始碼"></pre>
-  <details><summary>如何重現新版結果？</summary><p>H8 + J3 和 H8 + J2 都已各自在課程 20 張影像驗證輪廓與 JSW，與研究候選數值一致。程式只需 numpy、Pillow、scipy。選定版本後下載 Python，執行 <code>python run_prediction.py --images Public_20/images --output Student_Output</code>。</p><p>固定候選的測試組合是回溯評估；後續 DEMO 必須以老師新提供的影像獨立檢核，不應拿當眾測試的新影像調參。</p></details>
+  <div class="heading"><h2>可讀、可執行的 Python</h2><span class="small muted">傳統影像處理；預測不讀老師標註</span></div>
+  <ol class="note-list"><li><b>亮度正規化：</b>將影像較暗和較亮的區間拉伸到相同亮度尺度，減少不同曝光造成的差異。</li><li><b>分割：</b>三塊腕骨從手工概略輪廓開始，利用相鄰點連續找邊；月狀骨先平移到較合理位置。三張遮罩獨立，因此可以重疊。</li><li><b>關節面：</b>由頭狀骨位置估計兩條搜尋帶，先找連續暗縫，再往兩側找到亮度恢復 60% 與 75% 的位置，不直接把分割外輪廓當作關節面。</li><li><b>量測：</b>四條輪廓按 0.5 px 弧長重新取樣，取雙向最近點距離平均。</li><li><b>評估：</b>預測完成才讀老師標註，計算各骨分割相似度、兩組絕對誤差／平均絕對誤差及輪廓位置偏差。</li></ol>
+  <div class="code-actions"><button data-code="demo" class="primary">課堂示範程式（H8 + J3）</button><button data-code="balanced">位置較平衡（H8 + J2）</button><button data-code="predictor">所有候選方法</button><button data-code="evaluation">評估與 4,845 組驗證</button><button id="save-code">下載目前程式</button></div><pre id="code-text" tabindex="0" aria-label="Python 原始碼"></pre>
+  <details><summary>如何重現新版結果？</summary><p>H8 + J3 和 H8 + J2 都已各自在課程 20 張影像驗證輪廓與 關節縫寬度，與研究候選數值一致。程式只需 numpy、Pillow、scipy。選定版本後下載 Python，執行 <code>python run_prediction.py --images Public_20/images --output Student_Output</code>。</p><p>固定候選的測試組合是回溯評估；後續 DEMO 必須以老師新提供的影像獨立檢核，不應拿當眾測試的新影像調參。</p></details>
 </section>
 
+<h2>參考文獻</h2>
+<ul class="paper-links"><li><a href="https://doi.org/10.1016/0169-2607(94)90074-4">Manos et al.（1994）</a>：灰階區域生長與合併；本次參考灰階線索，未重製其區域合併方法。</li><li><a href="https://doi.org/10.18517/ijaseit.9.1.4455">Jantan et al.（2019）</a>：連續骨邊與動態規劃；H1–H8 為本次簡化實驗，非完整 DP-GICOV 重製。</li><li><a href="https://doi.org/10.1109/TBME.2017.2659223">Huo et al.（2017）</a>：腕部關節縫路徑與相對邊界；E、J 分支使用相似搜尋概念。</li></ul>
 </div></main></body></html>
