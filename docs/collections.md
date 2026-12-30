@@ -20,6 +20,7 @@
 - [街景寫實化：材質與實例化](https://www.instagram.com/reel/Dha7VQXqbCS/)：參考幾何實例化、PBR 材質、環境光與自然調色。用於街景建模與渲染驗收。
 
 ## 設計靈感
+- [Lightweaverart｜Datura 人物外型](https://www.instagram.com/reel/DhGT6xQt_Hh/)：黑髮齊瀏海、眼妝、面部比例與刺青；對照銀髮造型、瞳色與皮膚反光。[人物美學筆記](character-design-study.md)
 - [Lightweaverart｜賽博龐克人物造型](https://www.instagram.com/reel/DhbPXIfNFAi/)：角色截圖、形體、皮膚、刺青、金屬飾件與電影光照。[人體建模美學](character-design-study.md)
 - [Manul｜漫畫式 PDF 閱讀介面](https://www.threads.com/@bysunapp/post/Dhe-k0wDMIO)：封面書庫、卡片式選書、進度百分比及全頁閱讀；[PDF 閱讀規則](personal-learning.md#pdf-閱讀介面)。
 - [電影海報｜深夜供養 Midnight Snack](https://www.instagram.com/reel/DgiJdaBMr7u/)：Mor0hcy_ 的王家衛風電影海報，逐幀分析主圖、書法標題、非對稱分割、色彩與顆粒；[設計分析與通用規則](figures.md#電影海報設計案例深夜供養midnight-snack)。
@@ -27,6 +28,7 @@
 - [WebsiteOS 復古說明文件介面](http://help.websiteos.com/websiteos/websiteos.html#example_of_a_simple_html_page.htm)：參考左側目錄、書本與文件圖示、灰色立體按鈕以及白底閱讀區。
 
 ## 元件與技術
+- [Wallpaper Engine｜動態桌布](https://www.instagram.com/reel/DfZkkapTlmk/)：Windows 動態桌布與 Steam Workshop 資源；官方不支援 macOS。 [Steam 官方頁面](https://store.steampowered.com/app/431960/Wallpaper_Engine/)。
 - [GOV.TW Accordion](https://govtw.vercel.app/components/accordion.html)：參考清楚、克制的折疊元件與可讀性。
 - [Leaflet 地圖快速開始](https://leafletjs.com/examples-v1/quick-start/)：互動地圖、圖層、標記和圖資署名；用於美食地圖。
 - [Open-Meteo 天氣資料](https://open-meteo.com/en/docs)：免金鑰非商用天氣 API；首頁即時天氣資料來源。
