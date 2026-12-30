@@ -1,43 +1,69 @@
-# 手腕 X-ray 傳統影像處理｜研究實驗與 DEMO
+# 手腕 X 光影像處理｜研究實驗與 DEMO
+
+## 課程目的
+
+只使用傳統影像處理及基礎演算法，自動分割頭狀骨、舟狀骨、月狀骨，再分別估計兩組關節間隙（C–S、C–L）。GT 只在開發觀察與評估使用，預測程式不讀 GT。
 
 ## 執行 DEMO
 
-1. 安裝 Python 3.10–3.12。
-2. 在本資料夾執行：
+1. 安裝 Python 3.10–3.12，執行：
    ```bash
    python -m pip install -r requirements.txt
    python run_prediction.py --images Public_20/images --output Student_Output
    ```
-   `--images` 可以指定任意 650×650 BMP／PNG／JPG 或裝有影像的資料夾。路徑須換成你本機實際位置。
-3. 教師的 GUI 讀取 `Student_Output`，可展示三個骨頭的 .npy 二值遮罩及每張的關節輪廓和 JSW。只有評估時需要 GT。
-4. 新測試影像不必提供 GT 便可預測；老師提供標註後才可以算 Dice、AE。
+2. `run_prediction.py` 為 H8 + J3（平均寬度誤差最低）。
+3. 若要測位置較平衡的 H8 + J2，執行 `python run_prediction_J2.py --images Public_20/images --output Student_Output_J2`。
+4. 可指定單張 650×650 的 BMP／PNG／JPG 或原圖資料夾；實際路徑換成本機位置。老師 GUI 讀取輸出資料夾即可，只有算分時需要 GT。
+5. 老師提供的新影像才是獨立檢核。不能在測試時讀真值或依檔名硬編碼答案。
 
-## 精簡程式（run_prediction.py）
-- G2：灰階亮度正規化 → 通用重疊骨形 → ±28 px 法線搜尋暗縫 → 平滑曲線 → 三個獨立遮罩。
-- E5：通用頭狀骨 × 窄搜尋帶 → 兩個關節搜尋帶 → 動態規劃找連續暗縫 → 各自找局部亮度恢復 60% 的兩側輪廓。
-- JSW：四條輪廓以 0.5 px 弧長重取樣 → C–S、C–L 分別算雙向平均最近點歐氏距離。
-- 輸出：3 張 .npy 遮罩、jsw_results.json、joint_contours.json、jsw_overlay.png。
-精簡程式與研究版 G2/E5 已逐張比較（20/20），輪廓與 JSW 數值一致；與輸入檔名無關，不需要任何 GT。
+## 兩種精簡 DEMO
 
-## 所有實驗
+- H8：亮度正規化、允許骨形重疊、沿輪廓法線取候選位置、以動態規劃選連續輪廓；月狀骨先依影像亮暗反差平移定位。
+- J3：用 H8 的頭狀骨輪廓估計兩處關節搜尋帶，沿暗縫以動態規劃找連續路徑，再用 60%（C–S）、75%（C–L）亮度恢復找兩側關節面。
+- J2：同樣使用兩處不同的亮度門檻，但保留原 E5 的頭狀骨定位流程。
+- JSW：沿曲線弧長每 0.5 px 取樣，再算雙向平均最近點距離。
+- 輸出三張 .npy 遮罩、jsw_results.json、joint_contours.json、jsw_overlay.png。
+
+兩個精簡程式各自逐張核對 20 張，輪廓與 JSW 數值完全等同研究版；不依檔名改變預測。
+
+## 方法實測
+
+| 方法 | 頭狀骨 Dice | 舟狀骨 Dice | 月狀骨 Dice | 平均 Dice |
+|---|---:|---:|---:|---:|
+| G2 原版 | .859 | .798 | .718 | .792 |
+| H1 連續搜尋 | .888 | .847 | .759 | .831 |
+| H8 連續搜尋＋月狀骨平移 | .888 | .847 | .793 | .843 |
+
+| 方法 | C–S MAE | C–L MAE | 兩處平均 | 關節面位置偏差 |
+|---|---:|---:|---:|---:|
+| E5 原版 | 1.53 px | 2.07 px | 1.80 px | 6.19 px |
+| J2 兩縫不同亮度門檻 | 1.53 px | 1.58 px | 1.56 px | 6.04 px |
+| J3 連續定位與不同亮度門檻 | 1.57 px | 1.46 px | 1.51 px | 6.49 px |
+
+J3 寬度誤差最低，J2 是本次主要候選中位置與寬度都較平衡者。老師同時檢查輪廓位置與寬度。
+
+## 實驗重現
+
 ```bash
 python benchmark.py --data Public_20 --out results
 ```
-此指令只將教師 GT 用在預測完成後，計算 Dice、AE/MAE、對應關節面的距離。23 個固定候選各預測 20 張，共 460 次預測。每個方法在一張影像上只需預測一次，因為它不訓練模型，也不使用同組其他影像。
-再列舉 4,845 個「4 張測試、16 張選法」組合，分別以剩餘 16 張的最大平均 Dice、最小平均 MAE 選候選，選完才取外層 4 張的成績。輸出完整 CSV。
-這些組合彼此重疊，不等於 4,845 個獨立影像資料集。開發過程曾觀察部分公開 GT 與公開資料的整體分數，因此此分析為探索性穩定性評估，不稱為完整盲測。現場 DEMO 的未見影像才是外部驗收。
 
-## 方法結果（實測）
-G2：頭狀骨 Dice .859、舟狀骨 .798、月狀骨 .718，平均 .792。
-E5：C–S MAE 1.53 px、C–L MAE 2.07 px，平均 1.80 px；另計四條 GT 關節面位置偏差平均 6.19 px。
-完整 C(20,4) 的外層平均 Dice .859/.794/.714；MAE 1.55/2.09 px。最差組合的月狀骨 Dice 為 .427，仍需改善。
+34 種固定方法各預測 20 張，共 680 次預測。每張選用哪個方法與檔名無關；先完成所有預測，再讀 GT 評估。
+
+列舉 4,845 個「4 張保留測試、16 張選法」組合，依其餘 16 張選 Dice 最高及 MAE 最低的候選，選完才取 4 張成績。外層平均 Dice .888/.847/.767，MAE 1.59/1.56 px。這些重疊組合不是 4,845 張獨立影像；候選開發曾看過部分課程例圖及彙總分數，是回溯性驗證。
 
 ## 檔案
-- run_prediction.py：只保留 G2/E5 的執行入口。
-- wrist_methods.py：保留所有候選方法。
-- benchmark.py：以 20 張課程影像重算指標和全部組合。
-- all_4845_folds.csv：各組成員、用 16 張選出的兩個方法、4 張測試結果。
-- Student_Output：20 張公開課程影像的預測成果（不含原始 GT）。私人檔案，不公開發布。
-- 線上面板的私人匯入檔提供原圖、各方法預測及 GT 疊圖，供課程本人比較；請勿公開轉傳。
 
-參考：Huo et al. (2017), *Automatic Quantification of Radiographic Wrist Joint Space Width of Patients With Rheumatoid Arthritis*. IEEE Transactions on Biomedical Engineering. https://doi.org/10.1109/TBME.2017.2659223
+- run_prediction.py：H8 + J3，最小寬度誤差版本。
+- run_prediction_J2.py：H8 + J2，輪廓位置較平衡版本。
+- wrist_methods.py：34 種候選原始碼。
+- benchmark.py：使用課程影像重算完整指標及分組。
+- all_4845_folds.csv：全部組合與各組測試結果。
+- Student_Output：H8 + J3 的 20 張預測檔，供私人課程檢核；不包含教師 GT。
+- 匯入線上面板的私人實驗資料檔保存原圖與疊圖、各方法評估數據；請勿公開轉傳。
+
+## 參考
+
+- Manos et al. (1994). 傳統灰階腕骨區域分割。 https://doi.org/10.1016/0169-2607(94)90074-4
+- Jantan et al. (2019). DP-GICOV 連續腕骨輪廓搜尋。 https://doi.org/10.18517/ijaseit.9.1.4455
+- Huo et al. (2017). Automatic Quantification of Radiographic Wrist Joint Space Width of Patients With Rheumatoid Arthritis. https://doi.org/10.1109/TBME.2017.2659223

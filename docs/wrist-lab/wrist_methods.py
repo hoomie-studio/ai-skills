@@ -62,6 +62,17 @@ METHODS = {
     "G1": dict(name="沿暗縫分兩次修正骨邊", pose=False, radius=14, edge=.45, smooth=4, wide=True, second=8),
     "G2": dict(name="沿暗縫修正骨邊（±28 px）", pose=False, radius=28, edge=.45, smooth=5, wide=True),
     "G3": dict(name="沿暗縫修正骨邊（±10 px）", pose=False, radius=10, edge=.45, smooth=3, wide=True),
+    "H1": dict(name="三塊腕骨連續搜尋骨邊（DP）", pose=False, radius=28, edge=.45, smooth=5, wide=True, refined="H1"),
+    "H2": dict(name="僅月狀骨改為連續搜尋邊界", pose=False, radius=28, edge=.45, smooth=5, wide=True, refined="H2"),
+    "H3": dict(name="先平移月狀骨再逐點找邊", pose=False, radius=28, edge=.45, smooth=5, wide=True, refined="H3"),
+    "H4": dict(name="先平移月狀骨再連續找邊", pose=False, radius=28, edge=.45, smooth=5, wide=True, refined="H4"),
+    "H5": dict(name="月狀骨平移與旋轉再連續找邊", pose=False, radius=28, edge=.45, smooth=5, wide=True, refined="H5"),
+    "H6": dict(name="參考頭狀骨位移，對齊月狀骨再找邊", pose=False, radius=28, edge=.45, smooth=5, wide=True, refined="H6"),
+    "H7": dict(name="放寬月狀骨對齊的位移限制", pose=False, radius=28, edge=.45, smooth=5, wide=True, refined="H7"),
+    "H8": dict(name="三骨連續找邊，月狀骨先平移", pose=False, radius=28, edge=.45, smooth=5, wide=True, refined="H8"),
+    "J1": dict(name="以連續分割頭狀骨定位兩處關節縫", pose=False, radius=28, edge=.45, smooth=5, wide=True, refined="H1", seam=(36,16,.35,"rel60")),
+    "J2": dict(name="兩處關節縫分別使用 60% 與 75% 亮度", pose=False, radius=12, edge=.8, smooth=4, wide=True, seam=(36,16,.35,"rel60","rel75")),
+    "J3": dict(name="以連續分割定位，兩縫分別用 60% 與 75% 亮度", pose=False, radius=28, edge=.45, smooth=5, wide=True, refined="H1", seam=(36,16,.35,"rel60","rel75")),
 }
 
 def load_gray(path):
@@ -155,9 +166,99 @@ def normal_search(img,p,radius,edge,smooth,regularizer=.035):
     d=gaussian_filter1d(d,smooth,mode="wrap")
     return p+d[:,None]*n
 
+def normal_dp(img,p,radius=28,edge=.45,smooth=2,regularizer=.035,step_penalty=.018,max_step=6):
+    """沿輪廓法線看亮暗變化，動態規劃選出連續的骨邊。"""
+    n=outward(p)
+    offsets=np.arange(-radius,radius+1,2)
+    q=p[:,None,:]+offsets[None,:,None]*n[:,None,:]
+    g=gaussian_filter(img,1.4)
+    inside=sample(g,q-4*n[:,None,:]); outside=sample(g,q+4*n[:,None,:])
+    middle=sample(g,q)
+    score=edge*(inside-outside)+(.45 if edge>=.8 else 1.15)*(inside-middle)
+    score-=regularizer*(offsets/radius)**2
+    # 輪廓首尾相接，前後各延伸 8 點，防止第一點出現突變。
+    score=np.vstack((score[-8:],score,score[:8]))
+    diff=np.abs(offsets[:,None]-offsets[None,:])
+    transition=step_penalty*diff/2
+    transition[diff>max_step]=np.inf
+    cost=-score[0]
+    trace=np.zeros(score.shape,dtype=int)
+    for i in range(1,len(score)):
+        options=cost[:,None]+transition
+        trace[i]=options.argmin(axis=0)
+        cost=-score[i]+options.min(axis=0)
+    index=int(cost.argmin())
+    path=[index]
+    for i in range(len(score)-1,0,-1):
+        index=int(trace[i,index])
+        path.append(index)
+    d=offsets[np.array(path[::-1][8:-8])].astype(float)
+    d=gaussian_filter1d(d,smooth,mode="wrap")
+    return p+d[:,None]*n
+
+def locate_bone(img,p,max_x=48,max_y=48,regularizer=.025):
+    """先整塊平移骨形，再找暗縫；比較候選位置的輪廓亮暗反差。"""
+    g=gaussian_filter(img,2)
+    p0=p[::3]; n=outward(p)[::3]
+    # 每 6 像素試一個位置，保留通用骨形；不讀真值。
+    dx=np.arange(-max_x,max_x+1,6);dy=np.arange(-max_y,max_y+1,6)
+    shift=np.array([(x,y) for x in dx for y in dy],dtype=float)
+    q=p0[None,:,:]+shift[:,None,:]
+    inside=sample(g,q-5*n);outside=sample(g,q+5*n);middle=sample(g,q)
+    contrast=np.mean(.45*(inside-outside)+1.15*(inside-middle),axis=1)
+    prior=regularizer*((shift[:,0]/max_x)**2+(shift[:,1]/max_y)**2)
+    return p+shift[np.argmax(contrast-prior)]
+
+def locate_bone_rot(img,p,angle_choices=(-18,-9,0,9,18),max_x=48,max_y=48,regularizer=.025):
+    """平移及小幅旋轉一塊骨形；先找最大整體邊界對比，再修輪廓。"""
+    g=gaussian_filter(img,2)
+    dx=np.arange(-max_x,max_x+1,6);dy=np.arange(-max_y,max_y+1,6)
+    shift=np.array([(x,y) for x in dx for y in dy],dtype=float)
+    prior=regularizer*((shift[:,0]/max_x)**2+(shift[:,1]/max_y)**2)
+    candidates=[]
+    for a in angle_choices:
+        theta=np.deg2rad(a);rot=np.array([[np.cos(theta),-np.sin(theta)],[np.sin(theta),np.cos(theta)]])
+        q0=(p-p.mean(0))@rot.T+p.mean(0)
+        n=outward(q0)[::3]
+        q=q0[None,::3,:]+shift[:,None,:]
+        inside=sample(g,q-5*n);outside=sample(g,q+5*n);middle=sample(g,q)
+        score=np.mean(.45*(inside-outside)+1.15*(inside-middle),axis=1)-prior-.006*(a/18)**2
+        i=int(np.argmax(score));candidates.append((score[i],q0+shift[i]))
+    return max(candidates,key=lambda v:v[0])[1]
+
+def predict_refined(image,key):
+    """改良候選：連續尋找骨邊；月狀骨另試平移定位。"""
+    base={b:closed_curve(SHAPES_WIDE[b]) for b in BONES}
+    if key=="H1":
+        return {b:normal_dp(image,p) for b,p in base.items()}
+    if key=="H8":
+        shapes={b:normal_dp(image,p) for b,p in base.items()}
+        p=locate_bone(image,base["Lunate"])
+        shapes["Lunate"]=normal_dp(image,p,radius=20)
+        return shapes
+    shapes={b:normal_search(image,p,28,.45,5,.035) for b,p in base.items()}
+    p=base["Lunate"]
+    if key=="H2":
+        shapes["Lunate"]=normal_dp(image,p)
+    elif key=="H3":
+        shapes["Lunate"]=normal_search(image,locate_bone(image,p),16,.45,4)
+    elif key=="H4":
+        shapes["Lunate"]=normal_dp(image,locate_bone(image,p),radius=20)
+    elif key=="H5":
+        shapes["Lunate"]=normal_dp(image,locate_bone_rot(image,p),radius=20)
+    elif key=="H6":
+        shift=shapes["Capitate"].mean(0)-base["Capitate"].mean(0)
+        shapes["Lunate"]=normal_dp(image,locate_bone(image,p+shift,max_x=36,max_y=36),radius=20)
+    elif key=="H7":
+        shapes["Lunate"]=normal_dp(image,locate_bone(image,p,regularizer=.010),radius=20)
+    return shapes
+
+
 def predict(image, key, pose=None):
     """只接受原始影像與方法代號，回傳三個獨立封閉輪廓。"""
     spec=METHODS[key]
+    if "refined" in spec:
+        return predict_refined(image,spec["refined"])
     shapes={b:closed_curve((SHAPES_WIDE if spec.get("wide") else SHAPES)[b]) for b in BONES}
     chosen_pose=spec["pose"]
     if chosen_pose is True or chosen_pose=="tight":
@@ -322,7 +423,7 @@ def direct_joints(image, shapes, spec):
     if np.linalg.norm(a.mean(0)-center)>np.linalg.norm(b.mean(0)-center):
         a,b=b,a
     path,n=seam_path(image,c_l,radius,penalty)
-    d,e=seam_edges(image,path,n,max_width,mode)
+    d,e=seam_edges(image,path,n,max_width,spec[4] if len(spec)>4 else mode)
     if np.linalg.norm(d.mean(0)-center)>np.linalg.norm(e.mean(0)-center):
         d,e=e,d
     return {"C1":a,"S1":b,"C2":d,"L2":e}

@@ -65,7 +65,8 @@ def evaluate(data,out):
     scores={k:np.array([result["results"][k][str(i)]["dice"] for i in range(20)]) for k in METHODS}
     errors={k:np.array([result["results"][k][str(i)]["ae"] for i in range(20)]) for k in METHODS}
     location={k:np.array([result["results"][k][str(i)]["location"] for i in range(20)]) for k in METHODS}
-    summary={k:{"dice":scores[k].mean(0).tolist(),"diceMean":float(scores[k].mean()),"mae":errors[k].mean(0).tolist(),"maeMean":float(errors[k].mean()),"location":location[k].mean(0).tolist(),"locationMean":float(location[k].mean())} for k in METHODS}
+    ref=np.array([references[i] for i in range(20)])
+    summary={k:{"dice":scores[k].mean(0).tolist(),"diceMean":float(scores[k].mean()),"mae":errors[k].mean(0).tolist(),"maeMean":float(errors[k].mean()),"location":location[k].mean(0).tolist(),"locationMean":float(location[k].mean()),"relativeError":(errors[k]/ref).mean(0).tolist()} for k in METHODS}
     # 20 任取 4 = 4,845 種外層測試組合。
     # 每個外層只以其餘 16 張做候選方法選擇；選完才取測試分數。
     # 固定候選之預測不因折數重算，因為預測沒有學習或讀 GT。
