@@ -20,6 +20,7 @@
 - [街景寫實化：材質與實例化](https://www.instagram.com/reel/Dha7VQXqbCS/)：參考幾何實例化、PBR 材質、環境光與自然調色。用於街景建模與渲染驗收。
 
 ## 設計靈感
+- [Movez｜GPT-6.3 Astra 3D 工作室](https://movez.substack.com/p/gpt-63-astra-how-to-build-a-realistic)：Blender／Three.js 分工、固定時刻的灰模與線框比較、角色資產及迭代驗收。[公開工程](https://github.com/0xCodez/astra-3d-studio)｜[人物建模驗收表](character-design-study.md)
 - [弎水（@vastxie）｜人物建模參考](https://x.com/vastxie/status/2135561185093460075)：人物建模參考，原貼內容尚未核實。[人物美學筆記](character-design-study.md)
 - [Lightweaverart｜Datura 人物外型](https://www.instagram.com/reel/DhGT6xQt_Hh/)：黑髮齊瀏海、眼妝、面部比例與刺青；對照銀髮造型、瞳色與皮膚反光。[人物美學筆記](character-design-study.md)
 - [Lightweaverart｜賽博龐克人物造型](https://www.instagram.com/reel/DhbPXIfNFAi/)：角色截圖、形體、皮膚、刺青、金屬飾件與電影光照。[人體建模美學](character-design-study.md)
