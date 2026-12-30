@@ -1,9 +1,13 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>手腕 X 光影像處理實驗</title><link rel="stylesheet" href="wrist-lab-v4.css"><script defer src="wrist-lab-v4.js"></script></head><body class="wrist-standalone"><main><p><a href="index.html#case-wrist">返回 MIRA Workspace</a></p><div id="wrist-lab" class="wrist-lab">
 <h1>從手腕 X 光找到骨頭，量出關節間隙</h1>
 <p class="wrist-source">影像處理期末專案　｜　20 張右手 X 光・650 × 650 像素</p>
+<p><a href="https://mira-wrist-viewer.folowsteph.chatgpt.site/" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:9px 15px;border:1px solid currentColor;border-radius:6px;text-decoration:none;font-weight:600">開啟影像檢視</a>　<span class="wrist-source">登入自己的 ChatGPT 帳號，即可比較 20 張原圖及 38 種方法，不用匯入檔案。</span></p>
 <p>老師的題目是用影像處理找出三塊腕骨，再量出兩處骨頭之間的縫有多寬。每張 X 光都附有老師圈出的骨頭範圍、關節面及參考縫寬。這些標註（Ground Truth，GT）用來比對結果；預測程式只讀 X 光，最後還要能處理課堂上的新影像。</p>
 <h2>第一題：從亮暗變化找出骨頭</h2>
 <p>看手腕 X 光，骨頭通常比較亮，骨頭之間的縫隙較暗。但這是立體骨頭的平面投影，三塊腕骨會有重疊。如果只依亮度分割，隔壁骨頭可能被圈在一起。</p>
+<p>課堂第 10 章先將分割分成亮暗不連續與區域相似兩類，並介紹先平滑再找灰階梯度。主動輪廓模型則讓曲線上的點在鄰近範圍移動：影像梯度吸引曲線靠近骨邊，曲線自身的平滑性限制相鄰點突然跳動。以下的 MIRA 連續找邊與 Astra 五段圓弧定位，都是由這些課堂概念延伸而來的自設方法。</p>
+<p class="wrist-source">課堂參考：<a href="https://moodle.ncku.edu.tw/mod/forum/discuss.php?d=491759">影像分割（第 3、19–25 頁）</a>、<a href="https://moodle.ncku.edu.tw/mod/forum/discuss.php?d=497081">主動輪廓模型（第 2–3 頁）</a>。</p>
+<details><summary>課堂方法與既有實驗對照</summary><div class="table-wrap"><table><thead><tr><th>課堂方法</th><th>實驗使用方式</th><th>實際結果</th></tr></thead><tbody><tr><td>平滑、灰階梯度（第19–25頁）</td><td>直接使用高斯平滑；Astra 由灰階差分找邊，MIRA 以亮暗反差找邊</td><td>沿暗縫找邊平均分割相似度 0.792</td></tr><tr><td>局部閾值（第105–109頁）</td><td>關節兩側各自依局部亮度決定門檻，屬延伸</td><td>MIRA 兩縫平均誤差 1.51 像素</td></tr><tr><td>主動輪廓（第2–3頁）</td><td>延伸局部搜尋及曲線平滑：MIRA 動態規劃，Astra 圓弧分段定位及法向修邊</td><td>兩者三骨平均分割相似度 0.843、0.888</td></tr><tr><td>Otsu、Canny、區域成長、分水嶺</td><td>既有實驗未直接實作</td><td>未試</td></tr></tbody></table></div></details>
 <ul class="anatomy-key"><li><i style="background:#57dcf8"></i>頭狀骨（Capitate）：手腕中央、靠掌骨的一側。</li><li><i style="background:#f4d961"></i>舟狀骨（Scaphoid）：靠拇指側。</li><li><i style="background:#f19ce0"></i>月狀骨（Lunate）：頭狀骨下方、較靠前臂。</li></ul>
 <p>第一個做法，是畫出三塊概略輪廓，再套到每張影像上。假如這三塊骨頭每次都出現在同一個位置，固定輪廓就能省下很多工作；實際上手腕的位置和角度都會變，因此固定輪廓並不準，平均重疊相似度係數（Dice，以下簡稱分割相似度）只有 0.598。</p>
 <p><b>分割相似度怎麼看？</b> 如果老師圈了 100 個像素、程式圈了 90 個，兩者重疊 80 個，分割相似度就是 2 × 80 ÷ (100 + 90) = 0.842。越接近 1，圈出的骨頭與老師的標註越相似。</p>
