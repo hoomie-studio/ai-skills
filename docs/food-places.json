@@ -392,5 +392,17 @@
     "link": "https://www.google.com/maps/search/?api=1&query=水缸豆花+台南&query_place_id=ChIJfaLTMZt2bjQRpK7zDbTjyL0",
     "post": "https://www.threads.com/@oxygen0301/post/Dhh9MFoneI8",
     "description": "傳統豆花、芋圓與豆漿豆花。"
+  },
+  {
+    "id": "qingji-chongshan",
+    "name": "慶記紅豆餅 崇善店",
+    "category": "小吃",
+    "city": "台南市",
+    "address": "台南市東區崇善路845號",
+    "lat": 22.9668671,
+    "lon": 120.2325614,
+    "link": "https://www.google.com/maps/place/%E6%85%B6%E8%A8%98%E7%B4%85%E8%B1%86%E9%A4%85+%E5%B4%87%E5%96%84%E5%BA%97/@22.9668671,120.2325614,17z/data=!3m1!4b1!4m6!3m5!1s0x346e758ceaf6b85d:0x8127ffc834e8bbe8!8m2!3d22.9668671!4d120.2325614!16s%2Fg%2F11_0nl0t32",
+    "post": "https://www.threads.com/@wuyi0815/post/DhkUd67FsNH",
+    "description": "現烤車輪餅，起司蛋及芋頭鹹蛋。"
   }
 ]
