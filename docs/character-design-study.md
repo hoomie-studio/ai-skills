@@ -2,11 +2,15 @@
 
 [Lightweaverart｜Datura](https://www.instagram.com/reel/DhbPXIfNFAi/)
 
-![同一角色的形體、皮膚、造型與光線四階段對照](assets/study-32-character-lookdev.png)
+![藍髮、刺青與皮膚高光](assets/reference-32-character-blue.jpg)
+
+![白髮、金屬面罩與紅色背景光](assets/reference-32-character-mask.jpg)
 
 Lightweaverart 的《Datura – Ultra Cyberpunk》以人物特寫呈現賽博龐克造型。鏡頭中的女性角色有明確的顏面輪廓、眼妝、刺青、金屬穿孔與分束髮絲。冷藍色光搭配少量螢光綠或紅，讓金屬飾件與皮膚的高光形成對比。Instagram 將影片標為 AI content，作者未公開網格或建模流程，因此適合研究美術與造型，不宜把影片當成已完成的三維模型。
 
 ## 人物的美感從哪裡來？
+
+![同一角色的形體、皮膚、造型與光線四階段對照](assets/study-32-character-lookdev.png)
 
 先看大形，再看細節。頭部的顴骨、下顎、眼窩決定臉的輪廓，身體則看頭、胸腔、骨盆和四肢的比例，以及姿勢是否自然。髮型、刺青和飾件要順著這些體積設計。影片中細小高光與暗部的對比值得學習，但如果皮膚、金屬、頭髮都使用同樣強烈的反光，人物就容易像塑膠。
 
@@ -28,6 +32,6 @@ Lightweaverart 的《Datura – Ultra Cyberpunk》以人物特寫呈現賽博龐
 - [PIFuHD（CVPR 2020）](https://shunsukesaito.github.io/PIFuHD/)：單張穿衣人物影像推估三維表面；背面和遮蔽部位屬推估，仍需修整與驗證。
 - [Unreal Engine：場景打光](https://dev.epicgames.com/documentation/unreal-engine/artist-02-light-a-scene)：控制光源位置、亮度、陰影與色溫。
 
-## 學習心得
+## 應用方式
 
 我會先以同一位原創角色製作四個版本：灰模、皮膚材質、造型配件、電影光照。灰模用正面、側面和 45° 檢查輪廓，固定模型後才調材料；再用中性白光和冷色霓虹分別檢核，觀察在兩種光線下是否仍保有自然的五官與皮膚。若要做可旋轉、可動畫的 3D 人物，還需要確認眼口拓撲、骨架權重及動作時的變形，不能只看一張好看的渲染圖。
