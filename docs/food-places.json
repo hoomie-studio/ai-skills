@@ -429,5 +429,17 @@
     "link": "https://www.google.com/maps?q=22.9947695,120.1978965",
     "post": "https://www.threads.com/@vip_02_23/post/DhnFsqvGE0o",
     "description": "天津煎餅果子，薄脆配蛋及生菜，份量扎實。"
+  },
+  {
+    "id": "leopardo-pizza-dazhi",
+    "name": "里歐帕朵・花豹吃披薩",
+    "category": "餐廳",
+    "city": "台北市",
+    "address": "台北市中山區大直街52巷26號1樓",
+    "lat": null,
+    "lon": null,
+    "link": "https://www.google.com/maps/search/?api=1&query=%E9%87%8C%E6%AD%90%E5%B8%95%E6%9C%B5%20%E8%8A%B1%E8%B1%B9%E5%90%83%E6%8A%AB%E8%96%A9%20%E5%8F%B0%E5%8C%97%E5%A4%A7%E7%9B%B4%E8%A1%9752%E5%B7%B726%E8%99%9F&query_place_id=ChIJycdmfACtQjQR74ZACGT73TU",
+    "post": "https://www.threads.com/@ur_daily.tw/post/DhnEgWLEWrR",
+    "description": "拿坡里披薩、桌邊熔岩起司與義大利麵，建議提前訂位。"
   }
 ]
