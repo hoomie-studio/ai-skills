@@ -417,5 +417,17 @@
     "post": "https://www.threads.com/@mingshanyao/post/Dhk7GoxjyFs",
     "description": "恐龍主題老宅早午餐，恐龍烙印漢堡、奶油厚片、香料雞胸與冷麵沙拉。",
     "plusCode": "7QJ2X6W3+5X"
+  },
+  {
+    "id": "jiagedan-minsheng",
+    "name": "家個蛋煎餅（民生店）",
+    "category": "小吃",
+    "city": "台南市",
+    "address": "台南市中西區民生路二段47號",
+    "lat": 22.9947695,
+    "lon": 120.1978965,
+    "link": "https://www.google.com/maps?q=22.9947695,120.1978965",
+    "post": "https://www.threads.com/@vip_02_23/post/DhnFsqvGE0o",
+    "description": "天津煎餅果子，薄脆配蛋及生菜，份量扎實。"
   }
 ]
