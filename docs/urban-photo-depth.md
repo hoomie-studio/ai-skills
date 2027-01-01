@@ -42,3 +42,12 @@
 - [Unicorn Studio — Image Depth & Relighting](https://www.unicorn.studio/docs/image-depth-relighting/)：對齊深度、法線、色彩與材質控制。
 - [LearnOpenGL — Deferred Shading](https://learnopengl.com/advanced-lighting/deferred-shading)：借用 G-buffer 的位置、顏色、法線與材質分工，不使用真正幾何通道。
 - 使用者提供的 [RareSites Relight a Photo](https://www.raresites.app/tutorials/webgl-lighting-depth-map-cursor-shadows) 本次未讀取成功；上述 Codrops relighting 一文可直接驗證其同類方法。
+
+
+## 音樂舞台的實作案例
+
+![都市夜景](assets/night-city-color.jpg)
+
+將第一張廊道的材質與配色延伸成可俯看都市的廢棄樓層。保留一盞冷白螢光燈與遠處的暖黃小燈。此版以人工相對深度分區、深度梯度與局部亮度細節估算法線，另定義地面反光程度以及三組實際光源遮罩。WebGL 取樣均使用同一組來源像素位置，並以十二次阻尼反推取樣點及六次深度遮擋採樣。貼圖僅代表估算材質及相對遠近，不是真實三維量測。
+
+[深度貼圖](assets/night-city-depth.png) · [法線貼圖](assets/night-city-normal.png) · [材質遮罩](assets/night-city-material.png) · [音樂舞台](index.html#music-player)

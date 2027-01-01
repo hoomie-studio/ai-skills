@@ -120,3 +120,7 @@ body:has(#music-player:not([hidden])){overflow:hidden;background:#111}
 #music-player.stage-mode .music-list th{background:#393d3c}
 #music-player.stage-mode .music-list tr[aria-current=true]{background:#666d604d}
 @media(max-width:360px){#music-player.stage-mode .music-window{padding:6px 6px 7px}#music-player.stage-mode .music-buttons{margin:0 36px;gap:0}#music-player.stage-mode .music-bottom button{width:35px;min-width:35px;max-width:35px}}
+
+#music-player #street-gl{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;opacity:0}
+#music-player #street-gl.ready{opacity:1}
+#music-player .street-world.webgl-ready .street-lit{opacity:0!important}

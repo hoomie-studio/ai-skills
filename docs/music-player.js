@@ -45,8 +45,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!musicSection.hidde
 setStageMode(true);
 function whenVisible(){if(!musicSection.hidden&&!sceneVisible){sceneVisible=true;initPan()}else if(musicSection.hidden){sceneVisible=false}}window.addEventListener('hashchange',()=>requestAnimationFrame(whenVisible));requestAnimationFrame(whenVisible);
 const rand=(()=>{let s=81923;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)})();
-const dust=Array.from({length:42},()=>({x:rand()*1600,y:rand()*900,v:5+rand()*20,r:.5+rand()*1.65,a:.05+rand()*.18,phase:rand()*6.28,z:.35+rand()*1.05}));
-const sheets=Array.from({length:4},(_,i)=>({x:120+rand()*1360,y:740+rand()*135,v:12+rand()*29,r:3+rand()*5,angle:rand()*6.28,speed:.5+rand()*1.8,phase:rand()*6.28,shade:['#b8aa90','#948779','#b0a388','#a38c73'][i%4]}));
+const dust=Array.from({length:24},()=>({x:rand()*1600,y:rand()*900,v:5+rand()*20,r:.5+rand()*1.65,a:.05+rand()*.18,phase:rand()*6.28,z:.35+rand()*1.05}));
+const sheets=Array.from({length:3},(_,i)=>({x:400+rand()*1050,y:740+rand()*135,v:12+rand()*29,r:3+rand()*5,angle:rand()*6.28,speed:.5+rand()*1.8,phase:rand()*6.28,shade:['#b8aa90','#948779','#b0a388','#a38c73'][i%4]}));
 let gust={born:0,x:570,y:625,angle:0};let last=performance.now(),clock=0,low=0,mid=0,high=0,hit=0,lastPulse=0,baseLow=.15;
 function avgBand(lo,hi){if(!analyser||!freqData||!audioCtx)return 0;const hz=audioCtx.sampleRate/analyser.fftSize,first=Math.max(1,Math.ceil(lo/hz)),end=Math.min(freqData.length-1,Math.floor(hi/hz));let energy=0,n=0;for(let i=first;i<=end;i++){const v=freqData[i]/255;energy+=v*v;n++}return n?Math.sqrt(energy/n):0}
 function sampleAudio(t,dt){let l=0,m=0,h=0;const playing=!a.paused&&!a.ended;
@@ -58,6 +58,7 @@ function glow(x,y,rx,ry,color,a0){if(a0<=.002)return;fc.save();fc.translate(x,y)
 function poly(points,color,alpha){if(alpha<=0)return;fc.beginPath();fc.moveTo(...points[0]);for(let i=1;i<points.length;i++)fc.lineTo(...points[i]);fc.closePath();fc.fillStyle='rgba('+color+','+alpha.toFixed(3)+')';fc.fill()}
 function reflect(x,y,w,h,color,a0,phase){fc.save();fc.translate(x,y);fc.rotate(-.11);for(let i=0;i<15;i++){const r=i/14,v=(1-r)*a0*(.65+.35*Math.sin(phase+i*2.21)**2);glow(Math.sin(i*2.61+phase)*w*.11,i*h/15,w*(1+r*.8),Math.max(2,h/14),color,v)}fc.restore()}
 function paper(x,y,w,angle,shade,phase){fc.save();fc.translate(x,y);fc.rotate(angle);fc.scale(1,.55+.38*Math.cos(phase));fc.fillStyle='rgba(0,0,0,.22)';fc.fillRect(-w*.6+2,-w*.39+2,w*1.2,w*.78);fc.fillStyle=shade;fc.beginPath();fc.moveTo(-w*.61,-w*.43);fc.lineTo(w*.55,-w*.36);fc.lineTo(w*.63,w*.37);fc.lineTo(-w*.53,w*.42);fc.closePath();fc.fill();fc.fillStyle='rgba(80,65,52,.28)';for(let i=0;i<3;i++)fc.fillRect(-w*.38,-w*.23+i*w*.18,w*.53+i*w*.07,.8);fc.restore()}
+let cursorGlow=0, lastGL=0, parallaxX=0, parallaxY=0;
 function updateScene(now){requestAnimationFrame(updateScene);whenVisible();const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;if(musicSection.hidden)return;clock+=dt;sampleAudio(clock,dt);fc.clearRect(0,0,1600,900);
 const playing=!a.paused&&!a.ended;
 const bass=reduce?.025:low*.48+hit*.23,body=reduce?.015:mid*.52,treble=reduce?.01:high*.42;
@@ -65,33 +66,35 @@ const bass=reduce?.025:low*.48+hit*.23,body=reduce?.015:mid*.52,treble=reduce?.0
 fc.globalCompositeOperation='screen';
 // Positions follow the painted junction: fluorescent tubes on the right,
 // temple lanterns and street light on the left, and their wet pavement reflections.
-const cool=playing?(.025+bass*.42+body*.14):.008;
-glow(1253,448,66,10,'179,230,248',cool*.85);glow(1368,446,67,10,'179,230,248',cool*.85);
-glow(1307,481,153,41,'161,226,247',cool*.40);
-glow(1305,566,184,104,'137,210,229',cool*.23);
-glow(1312,713,152,32,'157,224,235',cool*.19);
-reflect(1280,730,48,115,'142,210,231',cool*.30,clock*.65);
-const lantern=playing?(.022+treble*.37+body*.12):.009;
-glow(327,494,22,25,'255,102,45',lantern*.9);
-glow(375,496,22,25,'255,116,53',lantern*.9);
-glow(352,526,67,62,'246,123,51',lantern*.37);
-const amber=playing?(.018+body*.29+bass*.24):.009;
-glow(430,379,26,20,'255,215,143',amber*.94);
-glow(426,403,74,44,'255,184,91',amber*.40);
-glow(424,626,103,25,'244,178,90',amber*.31);
-reflect(420,633,22,51,'241,178,90',amber*.35,clock*.55);
-const windows=playing?(.01+body*.20):.005;
-glow(584,202,33,50,'247,189,101',windows*.46);
-glow(719,306,35,46,'240,188,109',windows*.58);
-glow(889,279,56,57,'246,189,120',windows*.50);
-glow(949,19,18,21,'255,206,135',windows*.35);
+// Image-aligned depth and normals, instead of a single planar glow.
+const pointerBox=world.getBoundingClientRect();
+const cursor=lastPointer?[clamp((lastPointer.clientX-pointerBox.left)/pointerBox.width,0,1),clamp((lastPointer.clientY-pointerBox.top)/pointerBox.height,0,1)]:[.5,.5];
+const active=pointerLight.classList.contains('light-active');
+cursorGlow+=(Number(active)-cursorGlow)*Math.min(1,dt*10);
+parallaxX+=(clamp(-panX/world.clientWidth*.30,-.028,.028)-parallaxX)*Math.min(1,dt*12);
+parallaxY+=(clamp(-panY/world.clientHeight*.23,-.018,.018)-parallaxY)*Math.min(1,dt*12);
+const renderer=window.streetRenderer;
+if(renderer?.ready && now-lastGL>31){
+ lastGL=now;
+ renderer.draw({offset:reduce?[0,0]:[parallaxX,parallaxY],pointer:cursor,lamp:cursorGlow*.9,music:playing?[bass*.9+body*.32,body*.83+bass*.34,treble*.46]:[0,0,0]});
+}
+if(!renderer?.ready){
+// Fallback is intentionally restrained and uses the same actual light locations.
+const cool=playing?(.018+bass*.33):.004, amber=playing?(.012+body*.32):.004;
+glow(190,108,130,23,'142,231,247',cool*.58);
+glow(165,183,142,150,'132,221,237',cool*.4);
+glow(312,844,140,77,'91,199,221',cool*.32);
+glow(554,480,17,15,'255,184,92',amber*.8);
+glow(554,522,75,65,'255,183,97',amber*.42);
+reflect(555,686,24,115,'234,157,78',amber*.25,clock*.65);
+}
 // Moving haze is subtle and local, independent from the music.
 if(!reduce){glow(1490+Math.sin(clock*.13)*80,351,280,340,'81,124,120',.013);glow(1000+Math.sin(clock*.09)*60,608,470,170,'122,145,142',.011)}
 fc.globalCompositeOperation='source-over';
 const parX=panX/Math.max(zoom,1)*.16,parY=panY/Math.max(zoom,1)*.12;
 if(!reduce){for(const p of dust){p.x+=dt*p.v*(.7+.3*Math.sin(clock*.8+p.phase));p.y+=dt*Math.sin(clock*.66+p.phase)*5;if(p.x>1610)p.x=-10;if(p.y>900)p.y=0;if(p.y<0)p.y=900;const alpha=p.a*(.6+.3*Math.sin(clock*.9+p.phase)+.17*mid);fc.beginPath();fc.arc(p.x+parX*p.z,p.y+parY*p.z,p.r,0,Math.PI*2);fc.fillStyle='rgba(220,217,193,'+clamp(alpha,0,.48).toFixed(2)+')';fc.fill()}
 for(const p of sheets){p.x+=dt*p.v*(1+.35*Math.sin(clock*.48+p.phase));p.angle+=dt*p.speed*.45;p.y+=dt*Math.sin(clock*.75+p.phase)*3;if(p.x>1650){p.x=-50;p.y=740+rand()*140}const lift=Math.max(0,Math.sin(clock*.7+p.phase))*15;paper(p.x+parX*1.4,p.y-lift+parY,p.r,p.angle,p.shade,clock*.7+p.phase)}
-if(clock-gust.born>12){gust={born:clock,x:[566,687,930][Math.floor(rand()*3)],y:715+rand()*42,angle:rand()*6.28}}
+if(clock-gust.born>12){gust={born:clock,x:[610,890,1120][Math.floor(rand()*3)],y:754+rand()*42,angle:rand()*6.28}}
 const gAge=clock-gust.born;if(gAge>1&&gAge<9){const u=gAge-1;paper(gust.x+u*47+Math.sin(u*2)*15+parX,gust.y+u*22+Math.sin(u*1.4)*24+parY,8,gust.angle+u*.85,'#c2ad88',u*2)}
 }
 }
