@@ -45,8 +45,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!musicSection.hidde
 setStageMode(true);
 function whenVisible(){if(!musicSection.hidden&&!sceneVisible){sceneVisible=true;initPan()}else if(musicSection.hidden){sceneVisible=false}}window.addEventListener('hashchange',()=>requestAnimationFrame(whenVisible));requestAnimationFrame(whenVisible);
 const rand=(()=>{let s=81923;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)})();
-const dust=Array.from({length:92},()=>({x:rand()*1600,y:rand()*900,v:5+rand()*20,r:.5+rand()*1.65,a:.10+rand()*.34,phase:rand()*6.28,z:.35+rand()*1.05}));
-const sheets=Array.from({length:10},(_,i)=>({x:120+rand()*1360,y:740+rand()*135,v:12+rand()*29,r:4+rand()*10,angle:rand()*6.28,speed:.5+rand()*1.8,phase:rand()*6.28,shade:['#b8aa90','#948779','#b0a388','#a38c73'][i%4]}));
+const dust=Array.from({length:42},()=>({x:rand()*1600,y:rand()*900,v:5+rand()*20,r:.5+rand()*1.65,a:.05+rand()*.18,phase:rand()*6.28,z:.35+rand()*1.05}));
+const sheets=Array.from({length:4},(_,i)=>({x:120+rand()*1360,y:740+rand()*135,v:12+rand()*29,r:3+rand()*5,angle:rand()*6.28,speed:.5+rand()*1.8,phase:rand()*6.28,shade:['#b8aa90','#948779','#b0a388','#a38c73'][i%4]}));
 let gust={born:0,x:570,y:625,angle:0};let last=performance.now(),clock=0,low=0,mid=0,high=0,hit=0,lastPulse=0,baseLow=.15;
 function avgBand(lo,hi){if(!analyser||!freqData||!audioCtx)return 0;const hz=audioCtx.sampleRate/analyser.fftSize,first=Math.max(1,Math.ceil(lo/hz)),end=Math.min(freqData.length-1,Math.floor(hi/hz));let energy=0,n=0;for(let i=first;i<=end;i++){const v=freqData[i]/255;energy+=v*v;n++}return n?Math.sqrt(energy/n):0}
 function sampleAudio(t,dt){let l=0,m=0,h=0;const playing=!a.paused&&!a.ended;
@@ -63,26 +63,36 @@ const playing=!a.paused&&!a.ended;
 const bass=reduce?.025:low*.48+hit*.23,body=reduce?.015:mid*.52,treble=reduce?.01:high*.42;
 // Draw color on the light sources, their immediate surfaces, and wet-pavement reflections.
 fc.globalCompositeOperation='screen';
-const cyan=playing?(.035+bass*.43):.018;
-poly([[400,54],[579,100],[576,113],[398,69]],'168,255,214',cyan*.97);glow(480,84,105,51,'117,237,189',cyan*.5);glow(435,180,200,95,'156,231,189',cyan*.33);
-poly([[378,317],[486,322],[491,337],[376,331]],'159,245,220',cyan*.86);glow(433,332,126,56,'121,231,187',cyan*.46);glow(412,391,96,100,'97,192,163',cyan*.2);
-const vend=playing?(.035+body*.40+bass*.28):.018;
-poly([[848,461],[922,461],[923,605],[846,613]],'109,217,249',vend*.68);glow(887,534,75,111,'78,208,240',vend*.46);glow(880,685,100,87,'81,178,214',vend*.23);reflect(873,791,19,102,'78,220,251',vend*.28,clock*1.2);
-const amber=playing?(.018+body*.46+treble*.17):.015;
-glow(981,450,26,36,'255,187,75',amber*.95);glow(1080,454,26,36,'255,183,65',amber*.95);glow(1043,540,143,117,'244,158,55',amber*.31);glow(1080,707,114,42,'255,178,85',amber*.36);reflect(1090,737,24,122,'237,158,60',amber*.32,clock*.9);
-const red=playing?(.025+treble*.60+bass*.25):.018;
-poly([[1286,361],[1375,380],[1378,433],[1282,406]],'255,91,48',red*.33);glow(1328,399,74,55,'255,75,38',red*.78);glow(1326,468,70,83,'222,66,42',red*.23);reflect(1290,700,17,114,'255,81,49',red*.36,clock*1.15);
-const headlights=playing?(.025+bass*.38):.015;
-poly([[1390,586],[1427,586],[1427,604],[1390,604]],'255,219,137',headlights*.87);poly([[1510,585],[1538,585],[1539,605],[1510,603]],'255,218,139',headlights*.87);glow(1409,595,42,26,'255,208,121',headlights*.67);glow(1524,595,41,25,'255,208,121',headlights*.67);reflect(1416,662,13,108,'255,205,96',headlights*.41,clock*.85);reflect(1518,666,13,112,'255,213,108',headlights*.43,clock*.8);
-const window=playing?(.012+body*.20):.008;glow(931,52,125,84,'236,152,67',window*.42);glow(1327,30,43,80,'246,180,94',window*.47);glow(1449,408,48,21,'130,244,206',treble*.22);
+// Positions follow the painted junction: fluorescent tubes on the right,
+// temple lanterns and street light on the left, and their wet pavement reflections.
+const cool=playing?(.025+bass*.42+body*.14):.008;
+glow(1253,448,66,10,'179,230,248',cool*.85);glow(1368,446,67,10,'179,230,248',cool*.85);
+glow(1307,481,153,41,'161,226,247',cool*.40);
+glow(1305,566,184,104,'137,210,229',cool*.23);
+glow(1312,713,152,32,'157,224,235',cool*.19);
+reflect(1280,730,48,115,'142,210,231',cool*.30,clock*.65);
+const lantern=playing?(.022+treble*.37+body*.12):.009;
+glow(327,494,22,25,'255,102,45',lantern*.9);
+glow(375,496,22,25,'255,116,53',lantern*.9);
+glow(352,526,67,62,'246,123,51',lantern*.37);
+const amber=playing?(.018+body*.29+bass*.24):.009;
+glow(430,379,26,20,'255,215,143',amber*.94);
+glow(426,403,74,44,'255,184,91',amber*.40);
+glow(424,626,103,25,'244,178,90',amber*.31);
+reflect(420,633,22,51,'241,178,90',amber*.35,clock*.55);
+const windows=playing?(.01+body*.20):.005;
+glow(584,202,33,50,'247,189,101',windows*.46);
+glow(719,306,35,46,'240,188,109',windows*.58);
+glow(889,279,56,57,'246,189,120',windows*.50);
+glow(949,19,18,21,'255,206,135',windows*.35);
 // Moving haze is subtle and local, independent from the music.
 if(!reduce){glow(1490+Math.sin(clock*.13)*80,351,280,340,'81,124,120',.013);glow(1000+Math.sin(clock*.09)*60,608,470,170,'122,145,142',.011)}
 fc.globalCompositeOperation='source-over';
 const parX=panX/Math.max(zoom,1)*.16,parY=panY/Math.max(zoom,1)*.12;
 if(!reduce){for(const p of dust){p.x+=dt*p.v*(.7+.3*Math.sin(clock*.8+p.phase));p.y+=dt*Math.sin(clock*.66+p.phase)*5;if(p.x>1610)p.x=-10;if(p.y>900)p.y=0;if(p.y<0)p.y=900;const alpha=p.a*(.6+.3*Math.sin(clock*.9+p.phase)+.17*mid);fc.beginPath();fc.arc(p.x+parX*p.z,p.y+parY*p.z,p.r,0,Math.PI*2);fc.fillStyle='rgba(220,217,193,'+clamp(alpha,0,.48).toFixed(2)+')';fc.fill()}
 for(const p of sheets){p.x+=dt*p.v*(1+.35*Math.sin(clock*.48+p.phase));p.angle+=dt*p.speed*.45;p.y+=dt*Math.sin(clock*.75+p.phase)*3;if(p.x>1650){p.x=-50;p.y=740+rand()*140}const lift=Math.max(0,Math.sin(clock*.7+p.phase))*15;paper(p.x+parX*1.4,p.y-lift+parY,p.r,p.angle,p.shade,clock*.7+p.phase)}
-if(clock-gust.born>12){gust={born:clock,x:[566,687,90][Math.floor(rand()*3)],y:590+rand()*95,angle:rand()*6.28}}
-const gAge=clock-gust.born;if(gAge>1&&gAge<9){const u=gAge-1;paper(gust.x+u*47+Math.sin(u*2)*15+parX,gust.y+u*22+Math.sin(u*1.4)*24+parY,13,gust.angle+u*.85,'#c2ad88',u*2)}
+if(clock-gust.born>12){gust={born:clock,x:[566,687,930][Math.floor(rand()*3)],y:715+rand()*42,angle:rand()*6.28}}
+const gAge=clock-gust.born;if(gAge>1&&gAge<9){const u=gAge-1;paper(gust.x+u*47+Math.sin(u*2)*15+parX,gust.y+u*22+Math.sin(u*1.4)*24+parY,8,gust.angle+u*.85,'#c2ad88',u*2)}
 }
 }
 requestAnimationFrame(updateScene);

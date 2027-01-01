@@ -45,3 +45,20 @@
 [Anime Architecture 手繪動畫背景作品集](https://www.riekeles.com/anime-architecture)：先用實地照片建立構圖與物件合理性，以紙上水粉（poster color）分層表現材質。細節依畫面重心取捨，不必全圖厚塗或硬描邊。
 
 [Higgsfield Moodboards](https://higgsfield.ai/blog/create-custom-ai-moodboard-soul-2) 使用視覺一致的參考組固定風格；[Cinema Studio](https://higgsfield.ai/blog/cinema-studio-4-0-complete-guide) 分開控制鏡頭、光線與色彩。將風格、場景、光線、配色固定，再單變量迭代。GIMP 或 Krita 用圖層、筆刷、遮罩做可回復的後製；不以模糊或銳化濾鏡代替畫法。驗收聚焦整體美學、自然紋理、構圖、局部光源與使用情境。
+
+
+## 2027-01-01｜水粉動畫背景的跨場景試作
+
+以手繪動畫背景的紙上水粉與水彩筆觸取代過度描線。固定色彩、邊緣控制、紙面質感及光照，只替換場景描述。
+
+**固定提示詞（兩次場景測試）：**
+
+> One exceptionally refined high-definition widescreen original music visualizer background. Hand-painted animation production backgrounds in poster color and watercolor on paper. Fine soft matte color washes, opaque drybrush used sparingly on a few peeling plaster or tile areas, convincing depth in layers, delicate irregular paint edges, absolutely no black contour outlining or thick uniform oil-brush effect. Detailed, clear and readable at full size without treating every edge as sharp. Palette muted gray-green, neutral umber, steel blue, subtle amber and rose, with one clearly luminous cool fluorescent storefront and a distant amber lamp. Natural small imperfect light patches, not exaggerated neon. Restrained contrast, no hazy filter, no exaggerated saturation, no excessive fog, no vignette, no CGI sheen. A real lived-in city, no people, no title, no logos, no fake characters. Full-bleed 16:9 artwork, professional large-format background painting, fine natural paper tooth, highest clarity and resolution, no interface or watermark.
+
+**可替換場景：**
+- 香港五金店街面：鐵捲門、金屬窗、冷白店燈。
+- 台灣坡地住宅：廟宇、加蓋鐵皮、暖色店窗及冷白樓梯間。
+
+兩次試作保留相近紙面質感、柔和自然的光線及低飽和色調。這只能說明本次兩個場景有相近風格，不能保證每次生成都一致。最終音樂舞台選台灣路口，讓廟宇暖燈及店面冷光隨音樂頻率變化。
+
+[音樂舞台](./#music-player)
