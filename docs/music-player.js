@@ -45,7 +45,7 @@ function orient(e){
  if(!gyroActive||e.beta==null||e.gamma==null)return;
  const angle=screen.orientation?.angle??window.orientation??0, rad=angle*Math.PI/180;
  if(!baseline)baseline=[e.beta,e.gamma];
- const gx=relative(e.gamma,baseline[1])/23,gy=relative(e.beta,baseline[0])/23;
+ const gx=relative(e.gamma,baseline[1])/35,gy=relative(e.beta,baseline[0])/35;
  target=[clamp(gx*Math.cos(rad)+gy*Math.sin(rad)),clamp(gy*Math.cos(rad)-gx*Math.sin(rad))];
  motion.textContent='手機方向已啟用';
 }
@@ -67,10 +67,12 @@ function lighting(){
  const i=left-1,age=i>=0?t-times[i]+.035:1;
  const pulse=i>=0&&age>=0&&age<.195?weights[i]*smooth(age/.048)*(1-smooth((age-.05)/.145)):0;
  const active=playing&&enabled.checked&&!reduced.matches;
- const patterns=[[1,.08,.0,.45],[.18,1,.4,0],[.6,.08,1,.08],[.15,.35,0,1]];
- const lights=checks.map((ch,k)=>!ch.checked?0:active?level*pulse*patterns[Math.max(0,i)%4][k]:level*.46);
- if(reduced.matches)target=[0,0];camera=camera.map((v,k)=>v+(target[k]-v)*.14);
- window.railRenderer?.draw({tilt:camera,lights,original:preview.checked,ambient:active?.32:.62,cursor:pointer,fill:fill*.72});
+ const patterns=[[.95,0,.12,.05],[.12,.95,0,.12],[.08,.14,1,.08],[.55,.05,.05,.90],[.45,.85,.20,.08],[.06,.05,.85,.55],[.8,.15,.05,.10],[.02,.03,.03,.02]];
+ const phrase=Math.floor(Math.max(0,i)/4),start=times[phrase*4]||0,elapsed=Math.max(0,t-start);
+ const envelope=smooth(elapsed/.25)*(1-.55*smooth((elapsed-.75)/.60));
+ const lights=checks.map((ch,k)=>!ch.checked?0:active?level*patterns[phrase%patterns.length][k]*envelope:level*.40);
+ if(reduced.matches)target=[0,0];camera=camera.map((v,k)=>v+(target[k]-v)*.065);
+ window.railRenderer?.draw({tilt:camera,lights,original:preview.checked,ambient:active?.29:.62,cursor:pointer,fill:fill*.72,sweep:active?Math.sin(t*.9):0});
  stage.dataset.beat=String(i);
 }
 requestAnimationFrame(lighting);
