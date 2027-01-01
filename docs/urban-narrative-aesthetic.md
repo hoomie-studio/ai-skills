@@ -29,3 +29,19 @@
 4. 音樂網頁另行驗收滿版、手機版、播放/切歌、滑鼠光、拖曳視差與各光源節奏；先檢查畫面才發布。
 
 此處為可測試的初版提示詞規格，尚須跨場景驗證。
+
+
+## 延伸：等角都市與都市夢核
+
+- **等角投影（Isometric Projection）**：屬於軸測投影（Axonometric Projection），平行線不匯聚、遠近物件不隨距離縮小。建築三個主軸縮短比例相同。參考繪造社 2017 年《髒街42號樓的輪回》，觀察街廓、建築內外的細節組織：[原作](https://www.d-a-s.cn/en/projectdetail.php?currcategory=drawing&page=21)。
+- **生活細節**：Tom Rook 2022 年《Portrait of a Taipei Neighborhood: Tonghua Street》以細字筆描繪實際居住的台北街區。他從街道記錄出發，按真實生活選擇細節。[原作者](https://www.tomrookart.com/tonghua-street)。
+- **夢核式光影**：森本啓太（Keita Morimoto），2025 年《The Way Back》。以有選擇的筆觸和明暗描繪城市，近處可辨、遠處化為色塊，讓熟悉環境產生夢境般的陌生感。[原作](https://www.thisiscolossal.com/wp-content/uploads/2025/03/morimoto-10-960x801.jpg) · [展覽](https://www.alminerech.com/exhibitions/10908-keita-morimoto-to-nowhere-and-back)。此處「都市夢核」描述氛圍，不代表藝術家自稱該流派。
+
+**這次修正：** 第一張正面圖線條太筆直；第二張等角構圖相對接近，但局部太近、細節沒有生活文化辨識度。下一版拉遠街廓，用不均勻的手繪筆觸、黑紅色塊、虛實層次，保留台式或華人都市的鐵皮屋、少量廟宇、真實招牌、雜亂電線、晾衣和水塔。不要每個位置都畫得同樣精細。遠處建築可模糊，重點光源才描清楚。
+
+
+## 從畫法到穩定的美術控制
+
+[Anime Architecture 手繪動畫背景作品集](https://www.riekeles.com/anime-architecture)：先用實地照片建立構圖與物件合理性，以紙上水粉（poster color）分層表現材質。細節依畫面重心取捨，不必全圖厚塗或硬描邊。
+
+[Higgsfield Moodboards](https://higgsfield.ai/blog/create-custom-ai-moodboard-soul-2) 使用視覺一致的參考組固定風格；[Cinema Studio](https://higgsfield.ai/blog/cinema-studio-4-0-complete-guide) 分開控制鏡頭、光線與色彩。將風格、場景、光線、配色固定，再單變量迭代。GIMP 或 Krita 用圖層、筆刷、遮罩做可回復的後製；不以模糊或銳化濾鏡代替畫法。驗收聚焦整體美學、自然紋理、構圖、局部光源與使用情境。
