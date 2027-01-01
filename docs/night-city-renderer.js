@@ -12,7 +12,7 @@
     const urls=['assets/night-city-color.jpg','assets/night-city-depth.png','assets/night-city-normal.png','assets/night-city-material.png'];
     const loadImage=url=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url;});
     let prepared=false,last=0;
-    let width,height,aspect,rgb,dep,nor,mat,out;
+    let width,height,aspect,rgb,dep,nor,mat,out,edgeWeights,lastKey='';
     const clip=(x,a,b)=>Math.max(a,Math.min(b,x));
     const depthAt=(u,v)=>{
        const x=clip(Math.round(u*(width-1)),0,width-1),y=clip(Math.round(v*(height-1)),0,height-1);
@@ -29,14 +29,21 @@
         if(!prepared)return false;
         const time=performance.now();if(time-last<85)return true;last=time;
         const [offX,offY]=offset,[cool,warm,windowLight]=music;
+        const isNeutral=Math.abs(offX)+Math.abs(offY)<.0002&&lamp<.01&&cool+warm+windowLight<.01;
+        if(isNeutral){target.classList.remove('ready');target.dataset.offset='0.0000,0.0000';target.dataset.light='0.000';target.dataset.ambience='0.000,0.000,0.000';return true;}
+        target.classList.add('ready');
+        const key=[offX,offY,lamp,cool,warm,windowLight,pointer[0],pointer[1]].map((v,i)=>v.toFixed(i<2?4:3)).join(',');
+        if(key===lastKey)return true;lastKey=key;
         const px=(pointer[0]-.5)/1.045+.5,py=(pointer[1]-.5)/1.045+.5,lz=Math.min(1.27,depthAt(px,py)+.33);
         const buf=out.data;
         for(let y=0;y<height;y++){
           const v=(y/(height-1)-.5)/1.045+.5;
           for(let x=0;x<width;x++){
             const u=(x/(width-1)-.5)/1.045+.5;let pu=u,pv=v;
+            const edgeIndex=Math.round(v*(height-1))*width+Math.round(u*(width-1));const edgeW=edgeWeights[edgeIndex];
+            const mx=offX*edgeW,my=offY*edgeW;
             // Inverse displacement: near and far surfaces have different motion.
-            for(let i=0;i<5;i++){const z=depthAt(pu,pv)-.52;pu=(pu+u+offX*z)*.5;pv=(pv+v+offY*z)*.5;}
+            for(let i=0;i<5;i++){const z=depthAt(pu,pv)-.52;pu=(pu+u+mx*z)*.5;pv=(pv+v+my*z)*.5;}
             const sx=clip(pu*(width-1),0,width-1),sy=clip(pv*(height-1),0,height-1);
             const ax=Math.floor(sx),ay=Math.floor(sy),bx=Math.min(ax+1,width-1),by=Math.min(ay+1,height-1);
             const tx=sx-ax,ty=sy-ay;
@@ -59,10 +66,10 @@
                 spec=lamp*smooth*Math.pow(ndl,10)*att*vis*11;
               }
             }
-            const factor=[1+.28*(rMask*.57+gMask+bMask)+diffuse,1+.28*(rMask*.88+gMask*.58+bMask*.79)+diffuse*.95,1+.28*(rMask+gMask*.25+bMask*.50)+diffuse*.82];
+            const fr=1+.28*(rMask*.57+gMask+bMask)+diffuse,fg=1+.28*(rMask*.88+gMask*.58+bMask*.79)+diffuse*.95,fb=1+.28*(rMask+gMask*.25+bMask*.50)+diffuse*.82;
             for(let k=0;k<3;k++){
               const top=rgb[s0+k]*(1-tx)+rgb[s1+k]*tx,bottom=rgb[s2+k]*(1-tx)+rgb[s3+k]*tx;
-              buf[dst+k]=(top*(1-ty)+bottom*ty)*factor[k]+spec;
+              buf[dst+k]=(top*(1-ty)+bottom*ty)*(k===0?fr:k===1?fg:fb)+spec;
             }
             buf[dst+3]=255;
           }
@@ -73,12 +80,14 @@
       }
     };
     Promise.all(urls.map(loadImage)).then(images=>{
-      aspect=images[0].width/images[0].height;width=Math.min(matchMedia('(max-width:700px)').matches?640:1024,images[0].width);height=Math.round(width/aspect);
+      aspect=images[0].width/images[0].height;width=Math.min(matchMedia('(max-width:700px)').matches?720:1280,images[0].width);height=Math.round(width/aspect);
       target.width=width;target.height=height;
       [rgb,dep,nor,mat]=images.map(maps);out=ctx.createImageData(width,height);
+      edgeWeights=new Float32Array(width*height);
+      for(let y=0;y<height;y++)for(let x=0;x<width;x++){const at=(yy,xx)=>dep[(clip(yy,0,height-1)*width+clip(xx,0,width-1))*4]/255,z=at(y,x);let e=Math.max(Math.abs(at(y,x+5)-z),Math.abs(at(y,x-5)-z),Math.abs(at(y+4,x)-z),Math.abs(at(y-4,x)-z));let k=clip((e-.035)/.135,0,1);edgeWeights[y*width+x]=1-.78*k*k*(3-2*k);}
       prepared=true;target.dataset.ready='true';target.dataset.renderer='canvas2d';
       window.streetRenderer.draw({offset:[0,0],pointer:[.5,.5],lamp:0,music:[0,0,0]});
-      target.classList.add('ready');target.parentElement.classList.add('webgl-ready');
+      target.parentElement.classList.add('webgl-ready');
     }).catch(e=>{target.dataset.ready='false';console.warn('Aligned-map fallback failed',e);});
   }
   let gl;try{gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});}catch(e){}
@@ -99,9 +108,14 @@
     // Solve the inverse source coordinate with damped iterations.
     // A small overscan and restrained offset keep the outer edge out of view.
     vec2 uv=(vUV-.5)/1.045+.5;
+    float d0=depth(uv);
+    float edge=0.;
+    edge=max(edge,abs(depth(uv+vec2(.004,0.))-d0));edge=max(edge,abs(depth(uv-vec2(.004,0.))-d0));
+    edge=max(edge,abs(depth(uv+vec2(0.,.007))-d0));edge=max(edge,abs(depth(uv-vec2(0.,.007))-d0));
+    vec2 move=uOffset*(1.-.78*smoothstep(.035,.17,edge));
     vec2 p=uv;
     for (int i=0;i<12;i++) {
-      vec2 q=uv+uOffset*(depth(p)-.52);
+      vec2 q=uv+move*(depth(p)-.52);
       p=mix(p,q,.48);
     }
     p=clamp(p,.001,.999);

@@ -26,11 +26,11 @@ for(let j=0;j<10;j++){c.beginPath();c.strokeStyle='rgba(113,205,183,'+(.2+.43*k)
 c.restore();c.fillStyle='rgba(0,0,0,.10)';for(let y=0;y<H;y+=4)c.fillRect(0,y,W,1);c.fillStyle='#9cddd0';c.font='14px monospace';c.fillText(bpm+' BPM  /  KICK '+k.toFixed(2),14,22);c.fillText('BAR '+String(bar+1).padStart(3,'0'),14,H-12);requestAnimationFrame(draw)}draw();sync();
 const stage=$('street-stage'),world=$('street-world'),fx=$('street-fx'),fc=fx.getContext('2d'),musicSection=document.querySelector('#music-player');
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let panX=0,panY=0,drag=null,viewMode=false,sceneVisible=false;
+let panX=0,panY=0,anchorX=0,anchorY=0,drag=null,viewMode=false,sceneVisible=false;
 const zoom=1.11,clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 function limits(){return [Math.max(0,(world.clientWidth*zoom-stage.clientWidth)/2),Math.max(0,(world.clientHeight*zoom-stage.clientHeight)/2)]}
 function reposition(){const [mx,my]=limits();panX=clamp(panX,-mx,mx);panY=clamp(panY,-my,my);world.style.transform='translate(-50%,-50%) translate3d('+panX.toFixed(2)+'px,'+panY.toFixed(2)+'px,0) scale('+zoom+')'}
-function initPan(){const portrait=stage.clientHeight>stage.clientWidth*1.2;panX=Math.min(limits()[0],world.clientWidth*(portrait?.19:stage.clientWidth/stage.clientHeight<1.65?.085:0));panY=0;reposition()}
+function initPan(){const portrait=stage.clientHeight>stage.clientWidth*1.2;panX=Math.min(limits()[0],world.clientWidth*(portrait?.19:stage.clientWidth/stage.clientHeight<1.65?.085:0));panY=0;reposition();anchorX=panX;anchorY=panY}
 const pointerLight=$('street-lit');let lastPointer=null;function updatePointer(e){const box=world.getBoundingClientRect();if(!box.width||!box.height)return;const x=clamp((e.clientX-box.left)/box.width*100,0,100),y=clamp((e.clientY-box.top)/box.height*100,0,100);world.style.setProperty('--light-x',x.toFixed(2)+'%');world.style.setProperty('--light-y',y.toFixed(2)+'%');pointerLight.classList.add('light-active');lastPointer={clientX:e.clientX,clientY:e.clientY}}stage.addEventListener('pointermove',updatePointer);stage.addEventListener('pointerdown',updatePointer);stage.addEventListener('pointerleave',()=>{if(!drag)pointerLight.classList.remove('light-active')});stage.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')pointerLight.classList.remove('light-active')});stage.addEventListener('pointercancel',()=>pointerLight.classList.remove('light-active'));
 stage.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,panX,panY};stage.setPointerCapture(e.pointerId);stage.classList.add('dragging')});
 stage.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;panX=drag.panX+(e.clientX-drag.x)*1.05;panY=drag.panY+(e.clientY-drag.y)*.8;reposition();updatePointer(e)});
@@ -71,8 +71,8 @@ const pointerBox=world.getBoundingClientRect();
 const cursor=lastPointer?[clamp((lastPointer.clientX-pointerBox.left)/pointerBox.width,0,1),clamp((lastPointer.clientY-pointerBox.top)/pointerBox.height,0,1)]:[.5,.5];
 const active=pointerLight.classList.contains('light-active');
 cursorGlow+=(Number(active)-cursorGlow)*Math.min(1,dt*10);
-parallaxX+=(clamp(-panX/world.clientWidth*.30,-.028,.028)-parallaxX)*Math.min(1,dt*12);
-parallaxY+=(clamp(-panY/world.clientHeight*.23,-.018,.018)-parallaxY)*Math.min(1,dt*12);
+parallaxX+=(clamp(-(panX-anchorX)/world.clientWidth*.16,-.012,.012)-parallaxX)*Math.min(1,dt*12);
+parallaxY+=(clamp(-(panY-anchorY)/world.clientHeight*.12,-.008,.008)-parallaxY)*Math.min(1,dt*12);
 const renderer=window.streetRenderer;
 if(renderer?.ready && now-lastGL>31){
  lastGL=now;
