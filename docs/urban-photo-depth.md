@@ -55,3 +55,16 @@
 
 ### 相容方案
 若瀏覽器無 WebGL，Canvas2D 以同樣對齊貼圖做反向位移、法線照明與深度遮擋採樣；降低渲染解析度與更新頻率，而非把整張圖平移冒充深度。WebGL 裝置仍採 GPU 渲染。
+
+
+## Mochi 的 Rave 參考及新規則
+[場景與貼圖示範](https://muse.ai/s/rave-shi-chai-chang-jing-can-kao-xvp6xcxjuxvxtiqv/e-wb-Y2ZxB5NczJ1XfhLu1cw-nsWvV-qw6cfnbWTGQk)。參考的場景縮圖可見左側近柱、右側音響、局部紅警示燈與少量生活物件；示範瀏覽器不支援 WebGL，未直接觀看其動態效果。採其可核對的貼圖規格而非複製美術圖。
+
+- 美術：不對稱構圖，少量音響和有用途的物品，局部紅色、避免整體染色；不加入頻譜柱。
+- 單張色彩圖拆分近似反照率、相對深度、估算表面法線；三張圖同為 1920×1080，對齊來源像素。前景柱另存透明貼圖，原遮擋區用鄰近背景補出供小幅移動使用。
+- 深度值：前景柱 0.995、喇叭 0.74、遠處城市建築 0.23、近地面約 0.81。均是相對估值，不是實際距離。
+- depth 平滑約 2.4px，cover 1.08；限制位移並在深度突變處減少位移。前景柱不使用背景深度，獨立位移是背景向量的 2.2 倍。
+- 法線用於紅燈點光源與滑鼠打光；音樂控制紅燈局部強度變動不超過約 20%。手機陀螺儀需使用者點擊授權。
+- Albedo 本次是單張照片近似去光，保有部分原始光影，不宣稱等同測量得到的反照率。
+
+[場景](assets/rave-room.jpg) · [Albedo](assets/rave-albedo.jpg) · [Depth](assets/rave-depth.png) · [Normal](assets/rave-normal.png) · [前景柱](assets/rave-pillar.png)

@@ -27,16 +27,53 @@ c.restore();c.fillStyle='rgba(0,0,0,.10)';for(let y=0;y<H;y+=4)c.fillRect(0,y,W,
 const stage=$('street-stage'),world=$('street-world'),fx=$('street-fx'),fc=fx.getContext('2d'),musicSection=document.querySelector('#music-player');
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let panX=0,panY=0,anchorX=0,anchorY=0,drag=null,viewMode=false,sceneVisible=false;
-const zoom=1.11,clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const zoom=1.025,clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+let targetX=0,targetY=0,hover=false,tilt=false,gyroX=0,gyroY=0,gyroBase=null;
+const depthControl=$('rave-depth-strength'),redControl=$('rave-red-strength'),gyroButton=$('street-gyro'),mapSelect=$('rave-map-select');
+depthControl.oninput=()=>{$('rave-depth-number').value=(Number(depthControl.value)/1000).toFixed(3)};
+redControl.oninput=()=>{$('rave-red-number').value=(Number(redControl.value)/100).toFixed(2)};
+const mapURLs={albedo:'assets/rave-albedo.jpg',depth:'assets/rave-depth.png',normal:'assets/rave-normal.png',pillar:'assets/rave-pillar.png'};
+mapSelect.onchange=()=>{const img=$('street-map-preview'),mode=mapSelect.value;img.hidden=mode==='scene';if(!img.hidden)img.src=mapURLs[mode];img.alt=mode==='scene'?'場景':mapSelect.selectedOptions[0].textContent};
 function limits(){return [Math.max(0,(world.clientWidth*zoom-stage.clientWidth)/2),Math.max(0,(world.clientHeight*zoom-stage.clientHeight)/2)]}
 function reposition(){const [mx,my]=limits();panX=clamp(panX,-mx,mx);panY=clamp(panY,-my,my);world.style.transform='translate(-50%,-50%) translate3d('+panX.toFixed(2)+'px,'+panY.toFixed(2)+'px,0) scale('+zoom+')'}
-function initPan(){const portrait=stage.clientHeight>stage.clientWidth*1.2;panX=Math.min(limits()[0],world.clientWidth*(portrait?.19:stage.clientWidth/stage.clientHeight<1.65?.085:0));panY=0;reposition();anchorX=panX;anchorY=panY}
-const pointerLight=$('street-lit');let lastPointer=null;function updatePointer(e){const box=world.getBoundingClientRect();if(!box.width||!box.height)return;const x=clamp((e.clientX-box.left)/box.width*100,0,100),y=clamp((e.clientY-box.top)/box.height*100,0,100);world.style.setProperty('--light-x',x.toFixed(2)+'%');world.style.setProperty('--light-y',y.toFixed(2)+'%');pointerLight.classList.add('light-active');lastPointer={clientX:e.clientX,clientY:e.clientY}}stage.addEventListener('pointermove',updatePointer);stage.addEventListener('pointerdown',updatePointer);stage.addEventListener('pointerleave',()=>{if(!drag)pointerLight.classList.remove('light-active')});stage.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')pointerLight.classList.remove('light-active')});stage.addEventListener('pointercancel',()=>pointerLight.classList.remove('light-active'));
-stage.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,panX,panY};stage.setPointerCapture(e.pointerId);stage.classList.add('dragging')});
-stage.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;panX=drag.panX+(e.clientX-drag.x)*1.05;panY=drag.panY+(e.clientY-drag.y)*.8;reposition();updatePointer(e)});
-function stopDrag(){drag=null;stage.classList.remove('dragging')}stage.addEventListener('pointerup',stopDrag);stage.addEventListener('pointercancel',stopDrag);stage.addEventListener('lostpointercapture',stopDrag);
-stage.addEventListener('keydown',e=>{const d=60;const delta={ArrowLeft:[d,0],ArrowRight:[-d,0],ArrowUp:[0,d],ArrowDown:[0,-d]}[e.key];if(delta){e.preventDefault();panX+=delta[0];panY+=delta[1];reposition()}});
-window.addEventListener('resize',reposition);
+function initPan(){const portrait=stage.clientHeight>stage.clientWidth*1.2;panX=portrait?-Math.min(limits()[0],world.clientWidth*.30):0;panY=0;reposition();anchorX=panX;anchorY=panY;targetX=targetY=0}
+const pointerLight=$('street-lit');let lastPointer=null;
+function updatePointer(e){
+  const box=world.getBoundingClientRect(),frame=stage.getBoundingClientRect();
+  if(!box.width||!box.height)return;
+  const x=clamp((e.clientX-box.left)/box.width*100,0,100),y=clamp((e.clientY-box.top)/box.height*100,0,100);
+  world.style.setProperty('--light-x',x.toFixed(2)+'%');world.style.setProperty('--light-y',y.toFixed(2)+'%');
+  pointerLight.classList.add('light-active');lastPointer={clientX:e.clientX,clientY:e.clientY};
+  if(!drag&&e.pointerType==='mouse'){hover=true;targetX=clamp(1-2*(e.clientX-frame.left)/frame.width,-1,1);targetY=clamp(1-2*(e.clientY-frame.top)/frame.height,-1,1)}
+}
+stage.addEventListener('pointermove',updatePointer);stage.addEventListener('pointerdown',updatePointer);
+stage.addEventListener('pointerleave',()=>{if(!drag){hover=false;pointerLight.classList.remove('light-active');if(!tilt)targetX=targetY=0}});
+stage.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')pointerLight.classList.remove('light-active')});stage.addEventListener('pointercancel',()=>pointerLight.classList.remove('light-active'));
+stage.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,panX,panY,tx:targetX,ty:targetY};hover=true;stage.setPointerCapture(e.pointerId);stage.classList.add('dragging')});
+stage.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  targetX=clamp(drag.tx-dx/stage.clientWidth*3,-1,1);targetY=clamp(drag.ty-dy/stage.clientHeight*2.2,-1,1);
+  // Portrait cover browsing is a separate camera framing action; depth motion is always
+  // computed from the common parallax vector, not from the CSS translation.
+  if(stage.clientHeight>stage.clientWidth*1.2){panX=drag.panX+dx*1.3;reposition();}
+  updatePointer(e);
+});
+function stopDrag(){drag=null;stage.classList.remove('dragging')}
+stage.addEventListener('pointerup',stopDrag);stage.addEventListener('pointercancel',stopDrag);stage.addEventListener('lostpointercapture',stopDrag);
+stage.addEventListener('keydown',e=>{const delta={ArrowLeft:[.25,0],ArrowRight:[-.25,0],ArrowUp:[0,.25],ArrowDown:[0,-.25]}[e.key];if(delta){e.preventDefault();hover=true;targetX=clamp(targetX+delta[0],-1,1);targetY=clamp(targetY+delta[1],-1,1);}});
+function orientation(e){
+  if(!tilt||!Number.isFinite(e.gamma)||!Number.isFinite(e.beta))return;
+  if(!gyroBase)gyroBase={g:e.gamma,b:e.beta};
+  gyroX=clamp((e.gamma-gyroBase.g)/28,-1,1);gyroY=clamp((e.beta-gyroBase.b)/28,-1,1);
+}
+window.addEventListener('deviceorientation',orientation,{passive:true});
+if('DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches)gyroButton.hidden=false;
+gyroButton.onclick=async()=>{
+  if(tilt){tilt=false;gyroBase=null;gyroX=gyroY=targetX=targetY=0;gyroButton.setAttribute('aria-pressed','false');$('rave-motion-status').textContent='手機傾斜已關閉';return;}
+  try{if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted')throw Error('permission');tilt=true;gyroBase=null;gyroButton.setAttribute('aria-pressed','true');$('rave-motion-status').textContent='手機傾斜已啟用';}
+  catch(e){$('rave-motion-status').textContent='未開啟感應器，可用拖曳操作';gyroButton.title='未開啟感應器，可用拖曳操作';}
+};
+window.addEventListener('resize',()=>{if(!musicSection.hidden)initPan()});
 function setStageMode(full){musicSection.classList.toggle('stage-mode',full);$('street-player-toggle').setAttribute('aria-pressed',String(!full));$('street-player-toggle').setAttribute('aria-label',full?'切換完整播放器':'切換滿版演出');$('street-player-toggle').title=full?'切換完整播放器':'切換滿版演出';document.querySelector('#music-player .music-body').hidden=false;viewMode=full}
 $('street-player-toggle').onclick=()=>setStageMode(!viewMode);
 function exitStage(){a.pause();location.hash='home'}
@@ -45,8 +82,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!musicSection.hidde
 setStageMode(true);
 function whenVisible(){if(!musicSection.hidden&&!sceneVisible){sceneVisible=true;initPan()}else if(musicSection.hidden){sceneVisible=false}}window.addEventListener('hashchange',()=>requestAnimationFrame(whenVisible));requestAnimationFrame(whenVisible);
 const rand=(()=>{let s=81923;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)})();
-const dust=Array.from({length:24},()=>({x:rand()*1600,y:rand()*900,v:5+rand()*20,r:.5+rand()*1.65,a:.05+rand()*.18,phase:rand()*6.28,z:.35+rand()*1.05}));
-const sheets=Array.from({length:3},(_,i)=>({x:400+rand()*1050,y:740+rand()*135,v:12+rand()*29,r:3+rand()*5,angle:rand()*6.28,speed:.5+rand()*1.8,phase:rand()*6.28,shade:['#b8aa90','#948779','#b0a388','#a38c73'][i%4]}));
+const dust=Array.from({length:8},()=>({x:rand()*1600,y:rand()*900,v:5+rand()*20,r:.5+rand()*1.65,a:.05+rand()*.18,phase:rand()*6.28,z:.35+rand()*1.05}));
+const sheets=Array.from({length:0},(_,i)=>({x:400+rand()*1050,y:740+rand()*135,v:12+rand()*29,r:3+rand()*5,angle:rand()*6.28,speed:.5+rand()*1.8,phase:rand()*6.28,shade:['#b8aa90','#948779','#b0a388','#a38c73'][i%4]}));
 let gust={born:0,x:570,y:625,angle:0};let last=performance.now(),clock=0,low=0,mid=0,high=0,hit=0,lastPulse=0,baseLow=.15;
 function avgBand(lo,hi){if(!analyser||!freqData||!audioCtx)return 0;const hz=audioCtx.sampleRate/analyser.fftSize,first=Math.max(1,Math.ceil(lo/hz)),end=Math.min(freqData.length-1,Math.floor(hi/hz));let energy=0,n=0;for(let i=first;i<=end;i++){const v=freqData[i]/255;energy+=v*v;n++}return n?Math.sqrt(energy/n):0}
 function sampleAudio(t,dt){let l=0,m=0,h=0;const playing=!a.paused&&!a.ended;
@@ -70,32 +107,24 @@ fc.globalCompositeOperation='screen';
 const pointerBox=world.getBoundingClientRect();
 const cursor=lastPointer?[clamp((lastPointer.clientX-pointerBox.left)/pointerBox.width,0,1),clamp((lastPointer.clientY-pointerBox.top)/pointerBox.height,0,1)]:[.5,.5];
 const active=pointerLight.classList.contains('light-active');
-cursorGlow+=(Number(active)-cursorGlow)*Math.min(1,dt*10);
-parallaxX+=(clamp(-(panX-anchorX)/world.clientWidth*.16,-.012,.012)-parallaxX)*Math.min(1,dt*12);
-parallaxY+=(clamp(-(panY-anchorY)/world.clientHeight*.12,-.008,.008)-parallaxY)*Math.min(1,dt*12);
+cursorGlow+=(Number(active)-cursorGlow)*Math.min(1,dt*9);
+const strength=Number(depthControl.value)/1000*.33;
+let tx=targetX,ty=targetY;
+if(tilt&&!drag){tx=gyroX;ty=gyroY;}else if(!hover&&!drag&&playing&&$('rave-drift').checked){tx=Math.sin(clock*.20)*.10;ty=Math.sin(clock*.16)*.055;}
+parallaxX+=(clamp(tx*strength,-.028,.028)-parallaxX)*Math.min(1,dt*6);
+parallaxY+=(clamp(ty*strength*.68,-.018,.018)-parallaxY)*Math.min(1,dt*6);
 const renderer=window.streetRenderer;
 if(renderer?.ready && now-lastGL>31){
- lastGL=now;
- renderer.draw({offset:reduce?[0,0]:[parallaxX,parallaxY],pointer:cursor,lamp:cursorGlow*.9,music:playing?[bass*.9+body*.32,body*.83+bass*.34,treble*.46]:[0,0,0]});
+ lastGL=now;renderer.draw({offset:reduce?[0,0]:[parallaxX,parallaxY],pointer:cursor,lamp:cursorGlow*.75,music:playing?[bass*.9+hit*.14,body*.45,treble*.23]:[0,0,0],redLevel:Number(redControl.value)/70});
 }
 if(!renderer?.ready){
-// Fallback is intentionally restrained and uses the same actual light locations.
-const cool=playing?(.018+bass*.33):.004, amber=playing?(.012+body*.32):.004;
-glow(190,108,130,23,'142,231,247',cool*.58);
-glow(165,183,142,150,'132,221,237',cool*.4);
-glow(312,844,140,77,'91,199,221',cool*.32);
-glow(554,480,17,15,'255,184,92',amber*.8);
-glow(554,522,75,65,'255,183,97',amber*.42);
-reflect(555,686,24,115,'234,157,78',amber*.25,clock*.65);
+ const red=playing?(.013+bass*.14):.008;
+ glow(1405,185,58,76,'255,52,28',red*.65);
 }
-// Moving haze is subtle and local, independent from the music.
-if(!reduce){glow(1490+Math.sin(clock*.13)*80,351,280,340,'81,124,120',.013);glow(1000+Math.sin(clock*.09)*60,608,470,170,'122,145,142',.011)}
 fc.globalCompositeOperation='source-over';
 const parX=panX/Math.max(zoom,1)*.16,parY=panY/Math.max(zoom,1)*.12;
 if(!reduce){for(const p of dust){p.x+=dt*p.v*(.7+.3*Math.sin(clock*.8+p.phase));p.y+=dt*Math.sin(clock*.66+p.phase)*5;if(p.x>1610)p.x=-10;if(p.y>900)p.y=0;if(p.y<0)p.y=900;const alpha=p.a*(.6+.3*Math.sin(clock*.9+p.phase)+.17*mid);fc.beginPath();fc.arc(p.x+parX*p.z,p.y+parY*p.z,p.r,0,Math.PI*2);fc.fillStyle='rgba(220,217,193,'+clamp(alpha,0,.48).toFixed(2)+')';fc.fill()}
 for(const p of sheets){p.x+=dt*p.v*(1+.35*Math.sin(clock*.48+p.phase));p.angle+=dt*p.speed*.45;p.y+=dt*Math.sin(clock*.75+p.phase)*3;if(p.x>1650){p.x=-50;p.y=740+rand()*140}const lift=Math.max(0,Math.sin(clock*.7+p.phase))*15;paper(p.x+parX*1.4,p.y-lift+parY,p.r,p.angle,p.shade,clock*.7+p.phase)}
-if(clock-gust.born>12){gust={born:clock,x:[610,890,1120][Math.floor(rand()*3)],y:754+rand()*42,angle:rand()*6.28}}
-const gAge=clock-gust.born;if(gAge>1&&gAge<9){const u=gAge-1;paper(gust.x+u*47+Math.sin(u*2)*15+parX,gust.y+u*22+Math.sin(u*1.4)*24+parY,8,gust.angle+u*.85,'#c2ad88',u*2)}
 }
 }
 requestAnimationFrame(updateScene);
