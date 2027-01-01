@@ -441,5 +441,17 @@
     "link": "https://www.google.com/maps/search/?api=1&query=%E9%87%8C%E6%AD%90%E5%B8%95%E6%9C%B5%20%E8%8A%B1%E8%B1%B9%E5%90%83%E6%8A%AB%E8%96%A9%20%E5%8F%B0%E5%8C%97%E5%A4%A7%E7%9B%B4%E8%A1%9752%E5%B7%B726%E8%99%9F&query_place_id=ChIJycdmfACtQjQR74ZACGT73TU",
     "post": "https://www.threads.com/@ur_daily.tw/post/DhnEgWLEWrR",
     "description": "拿坡里披薩、桌邊熔岩起司與義大利麵，建議提前訂位。"
+  },
+  {
+    "id": "yiri-dailyhouse-tainan",
+    "name": "宜日屋",
+    "category": "餐廳",
+    "city": "台南市",
+    "address": "台南市中西區民族路三段148巷35號",
+    "lat": 22.999454,
+    "lon": 120.196141,
+    "link": "https://www.google.com/maps/search/?api=1&query=%E5%AE%9C%E6%97%A5%E5%B1%8B%20%E5%8F%B0%E5%8D%97%E5%B8%82%E4%B8%AD%E8%A5%BF%E5%8D%80%E6%B0%91%E6%97%8F%E8%B7%AF%E4%B8%89%E6%AE%B5148%E5%B7%B735%E8%99%9F&query_place_id=ChIJDxiIUAB3bjQRLDtjKZ8MDIo",
+    "post": "https://www.threads.com/@yiri.dailyhouse/post/DhnToMGkp5G",
+    "description": "巷弄老屋日式家庭料理，馬鈴薯燉肉、日式咖哩，冬季限定番茄燉牛肉。座位少，建議先詢問。"
   }
 ]
