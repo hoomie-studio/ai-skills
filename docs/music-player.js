@@ -24,109 +24,33 @@ const W=canvas.width,H=canvas.height,TAU=2*Math.PI;function draw(){if(document.g
 c.fillStyle='#081617';c.fillRect(0,0,W,H);c.save();c.translate(x,y);for(let i=0;i<13;i++){const r=(27+i*20)*(1+.14*k);c.beginPath();c.strokeStyle='rgba(103,215,190,'+(.09+(.08+.16*k)*(1-i/15))+')';c.lineWidth=1+i*.025;for(let s=0;s<=140;s++){const q=s/140*TAU;const r2=r*(1+.13*Math.sin(q*5+rotation+i*.19)+.04*sub*Math.cos(q*10));const xx=Math.cos(q)*r2,yy=Math.sin(q)*r2;if(s===0)c.moveTo(xx,yy);else c.lineTo(xx,yy)}c.stroke()}
 for(let j=0;j<10;j++){c.beginPath();c.strokeStyle='rgba(113,205,183,'+(.2+.43*k)+')';c.lineWidth=1+3*k;for(let n=0;n<=90;n++){const r=n*4.3,angle=j*TAU/10+rotation+Math.sin(r/70-t*.55)*.45;const xx=Math.cos(angle)*r,yy=Math.sin(angle)*r;if(n===0)c.moveTo(xx,yy);else c.lineTo(xx,yy)}c.stroke()}
 c.restore();c.fillStyle='rgba(0,0,0,.10)';for(let y=0;y<H;y+=4)c.fillRect(0,y,W,1);c.fillStyle='#9cddd0';c.font='14px monospace';c.fillText(bpm+' BPM  /  KICK '+k.toFixed(2),14,22);c.fillText('BAR '+String(bar+1).padStart(3,'0'),14,H-12);requestAnimationFrame(draw)}draw();sync();
-const stage=$('street-stage'),world=$('street-world'),fx=$('street-fx'),fc=fx.getContext('2d'),musicSection=document.querySelector('#music-player');
-const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let panX=0,panY=0,anchorX=0,anchorY=0,drag=null,viewMode=false,sceneVisible=false;
-const zoom=1.0,clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-let coverFactor=1.08;let targetX=0,targetY=0,hover=false,tilt=false,gyroX=0,gyroY=0,gyroBase=null;
-const depthControl=$('rave-depth-strength'),redControl=$('rave-red-strength'),gyroButton=$('street-gyro'),mapSelect=$('rave-map-select');
-depthControl.oninput=()=>{$('rave-depth-number').value=(Number(depthControl.value)/1000).toFixed(3)};
-redControl.oninput=()=>{$('rave-red-number').value=(Number(redControl.value)/100).toFixed(2)};
-function resetMap(){mapSelect.value='scene';mapSelect.onchange();}
-const mapURLs={albedo:'assets/rave-albedo.jpg',depth:'assets/rave-depth.png',normal:'assets/rave-normal.png',pillar:'assets/rave-pillar.png'};
-mapSelect.onchange=()=>{const img=$('street-map-preview'),mode=mapSelect.value;img.hidden=mode==='scene';if(!img.hidden)img.src=mapURLs[mode];img.alt=mode==='scene'?'場景':mapSelect.selectedOptions[0].textContent};
-function limits(){return [Math.max(0,(world.clientWidth*zoom-stage.clientWidth)/2),Math.max(0,(world.clientHeight*zoom-stage.clientHeight)/2)]}
-function reposition(){const [mx,my]=limits();panX=clamp(panX,-mx,mx);panY=clamp(panY,-my,my);world.style.transform='translate(-50%,-50%) translate3d('+panX.toFixed(2)+'px,'+panY.toFixed(2)+'px,0) scale('+zoom+')'}
-function initPan(){const ratio=stage.clientWidth/stage.clientHeight;coverFactor=ratio>=1.70?1.08:ratio>.85?1.035:1.06;world.style.setProperty('--rave-cover',coverFactor.toFixed(3));const portrait=stage.clientHeight>stage.clientWidth*1.2;panX=portrait?-Math.min(limits()[0],world.clientWidth*.30):0;panY=0;reposition();anchorX=panX;anchorY=panY;targetX=targetY=0}
-const pointerLight=$('street-lit');let lastPointer=null;
-function updatePointer(e){
-  const box=world.getBoundingClientRect(),frame=stage.getBoundingClientRect();
-  if(!box.width||!box.height)return;
-  const x=clamp((e.clientX-box.left)/box.width*100,0,100),y=clamp((e.clientY-box.top)/box.height*100,0,100);
-  world.style.setProperty('--light-x',x.toFixed(2)+'%');world.style.setProperty('--light-y',y.toFixed(2)+'%');
-  pointerLight.classList.add('light-active');lastPointer={clientX:e.clientX,clientY:e.clientY};
-  if(!drag&&e.pointerType==='mouse'){hover=true;targetX=clamp(1-2*(e.clientX-frame.left)/frame.width,-1,1);targetY=clamp(1-2*(e.clientY-frame.top)/frame.height,-1,1)}
+
+const stage=$('street-stage'),section=$('music-player'),art=$('classified-art'),light=$('classified-light'),strength=$('classified-brightness'),enabled=$('classified-flash'),preview=$('classified-preview');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const detectedBeats=[[[0.04,0.509,0.978,1.437,1.916,2.365,2.844,3.312,3.771,4.25,4.719,5.188,5.657,6.126,6.595,7.064,7.643,8.102,8.571,9.049,9.738,10.207,10.676,11.274,11.753,12.222,12.681,13.18,13.619,14.088,14.557,15.046,15.495,15.964,16.433,16.902,17.371,17.839,18.308,18.777,19.246,19.715,20.184,20.673,21.122,21.601,22.07,22.629,23.337,24.035,24.744,25.213,25.682,26.27,26.749,27.228,27.687,28.166,28.615,29.094,29.563,30.032,30.501,30.97,31.439,31.907,32.376,32.845,33.314,33.783,34.252,34.721,35.19,35.679,36.118,36.597,37.066,37.634,38.333,39.041,39.979,40.448,40.917,41.276,41.745,42.214,42.683,43.152,43.621,44.09,44.559,45.038,45.497,45.976,46.434,46.923,47.372,47.851,48.32,48.769,49.258,49.727,50.186,50.665,51.114,51.603,52.072,52.401,52.86,53.339,54.047,54.736,55.215,55.673,56.282,56.751,57.22,57.689,58.158,58.627,59.096,59.565,60.034,60.502,60.971,61.44,61.929,62.368,62.847,63.316,63.775,64.244,64.713,65.182,65.681,66.12,66.589,67.058,67.397,67.866,68.564,69.033,69.741,70.22,70.909,71.278,71.747,72.226,72.685,73.174,73.623,74.102,74.571,75.039,75.508,75.977,76.436,76.915,77.364,77.853,78.322,78.771,79.25,79.719,80.188,80.657,81.126,81.595,82.063,82.642,83.101,83.57,84.049,84.737,85.206,85.675,86.284,86.753,87.222,87.691,88.18,88.619,89.098,89.556,90.045,90.494,90.963,91.432,91.901,92.37,92.839,93.308,93.777,94.246,94.715,95.184,95.673,96.122,96.6,97.069,97.399,97.868,98.337,99.035,99.743,100.212,100.681,101.27,101.759,102.228,102.687,103.166,103.615,104.093,104.562,105.041,105.5,105.969,106.438,106.907,107.376,107.845,108.314,108.783,109.252,109.721,110.19,110.659,111.127,111.596,112.065,112.634,113.332,114.041,114.739,115.208,115.917,116.276,116.745,117.214,117.683,118.151,118.62,119.089,119.558,120.047,120.496,120.965,121.434,121.923,122.372,122.851,123.32,123.779,124.258,124.727,125.185,125.664,126.113,126.602,127.071,127.63,128.338,129.276,129.735,130.214,130.683,131.272,131.751,132.22,132.688,133.157,133.626,134.095,134.564,135.033,135.502,135.971,136.44,136.929,137.368,137.847,138.316,138.775,139.254,139.722,140.181,140.68,141.119,141.588,142.057,142.636,143.095,143.564,144.043,144.741,145.22,145.908,146.278,146.746,147.225,147.684,148.173,148.622,149.101,149.57,150.039,150.508,150.977,151.436,151.915,152.364,152.853,153.322,153.771,154.249,154.718,155.187,155.666,156.115,156.594,157.063,157.392,157.861,158.57,159.049,159.737,160.206,160.675,161.283,161.752,162.221,162.69,163.179,163.618,164.097,164.566,165.035,165.494,165.963,166.432,166.931,167.37,167.839,168.307,168.776,169.245,169.714,170.183,170.672,171.121,171.59,172.059,172.398,172.867,173.346,174.034,174.743,175.212,175.91,176.269,176.758,177.227,177.686,178.165,178.614,179.103,179.572,179.891],[0.84,0.72,0.97,0.84,0.75,1.0,0.95,0.99,0.98,0.77,1.0,0.95,0.76,0.98,1.0,1.0,0.47,0.45,0.5,0.47,0.45,0.49,0.49,0.93,0.72,0.92,0.83,0.79,1.0,0.91,0.95,0.75,0.77,0.95,0.93,0.78,1.0,0.97,0.98,1.0,0.78,0.95,0.95,0.77,0.95,0.99,0.97,0.49,0.48,0.48,0.45,0.49,0.5,0.97,0.69,0.95,0.85,0.73,1.0,0.98,1.0,0.79,0.81,1.0,0.97,0.77,1.0,1.0,1.0,0.97,0.79,1.0,0.94,0.77,0.91,0.97,0.96,0.49,0.46,0.5,0.45,0.45,0.49,1.0,0.77,0.97,1.0,0.78,1.0,0.95,0.94,0.75,0.73,0.95,0.94,0.77,0.91,0.99,1.0,0.93,0.75,1.0,0.86,0.75,0.95,0.98,0.94,0.45,0.46,0.49,0.45,0.45,0.47,0.47,0.98,0.8,1.0,0.98,0.77,0.99,1.0,1.0,0.84,0.78,0.99,0.88,0.79,0.94,0.94,0.9,0.97,0.73,0.91,0.92,0.77,1.0,0.96,0.94,0.45,0.48,0.47,0.48,0.45,0.47,0.5,1.0,0.73,0.97,0.96,0.75,0.89,1.0,1.0,0.85,0.76,1.0,0.83,0.75,1.0,0.95,0.91,1.0,0.75,0.98,0.89,0.72,0.99,1.0,1.0,0.47,0.45,0.51,0.47,0.45,0.5,0.5,0.93,0.75,0.97,0.9,0.79,0.95,0.9,0.92,0.73,0.74,0.93,0.9,0.77,1.0,0.96,0.94,1.0,0.78,0.96,0.98,0.78,1.0,0.94,0.93,0.45,0.5,0.47,0.49,0.45,0.49,0.49,0.95,0.74,0.99,0.84,0.74,1.0,0.94,0.95,0.77,0.78,1.0,0.96,0.75,0.99,1.0,1.0,0.99,0.81,1.0,0.98,0.79,0.97,1.0,0.99,0.49,0.47,0.49,0.45,0.45,0.49,1.0,0.76,0.95,0.96,0.78,1.0,0.97,0.95,0.76,0.73,0.94,0.97,0.78,1.0,0.97,0.97,0.94,0.73,1.0,0.87,0.75,0.92,1.0,0.99,0.45,0.49,0.45,0.45,0.48,0.48,0.98,0.78,1.0,0.95,0.76,1.0,1.0,1.0,0.84,0.81,1.0,0.96,0.77,0.95,0.97,0.93,0.95,0.7,0.9,0.95,0.79,1.0,0.94,0.94,0.48,0.45,0.47,0.47,0.45,0.46,0.49,1.0,0.74,0.94,0.92,0.77,1.0,0.99,0.97,0.83,0.76,1.0,0.85,0.75,0.97,0.99,0.95,0.99,0.7,0.93,0.9,0.72,1.0,1.0,1.0,0.45,0.47,0.5,0.47,0.45,0.5,0.5,0.97,0.78,1.0,0.93,0.78,0.92,0.94,0.95,0.76,0.71,0.9,0.87,0.77,1.0,0.95,0.96,1.0,0.77,0.98,0.95,0.78,1.0,0.96,0.96,0.45,0.51,0.47,0.5,0.45,0.48,0.48,0.94,0.74,1.0,0.84,0.75,0.94,0.97,0.96,0.45]],[[3.362,3.791,4.21,4.62,5.029,5.448,5.877,6.286,6.695,7.114,7.543,7.952,8.371,8.78,9.209,9.618,10.037,10.446,10.875,11.284,11.703,12.112,12.541,12.961,13.37,13.779,14.198,14.627,15.036,15.465,15.864,16.293,16.702,17.111,17.53,17.959,18.368,18.787,19.196,19.625,20.034,20.454,20.863,21.292,21.701,22.12,22.529,22.958,23.377,23.786,24.195,24.614,25.043,25.452,25.871,26.28,26.709,27.118,27.537,27.946,28.376,28.785,29.204,29.613,30.042,30.451,30.87,31.279,31.708,32.127,32.536,32.945,33.364,33.793,34.202,34.611,35.03,35.459,35.868,36.288,36.697,37.126,37.535,37.954,38.363,38.792,39.201,39.62,40.029,40.458,40.877,41.286,41.695,42.114,42.543,42.952,43.361,43.78,44.21,44.619,45.038,45.447,45.876,46.285,46.704,47.113,47.542,47.951,48.37,48.779,49.208,49.627,50.036,50.445,50.864,51.293,51.702,52.112,52.75,53.369,53.788,54.197,54.626,55.035,55.454,55.863,56.292,56.701,57.12,57.529,57.958,58.367,58.786,59.195,59.624,60.044,60.453,60.862,61.281,61.71,62.119,62.538,62.947,63.376,63.785,64.204,64.613,65.042,65.451,65.87,66.279,66.708,67.117,67.537,67.946,68.375,68.794,69.203,69.632,70.031,70.46,70.869,71.288,71.697,72.126,72.535,72.954,73.363,73.792,74.201,74.62,75.029,75.459,75.868,76.287,76.696,77.125,77.544,77.953,78.362,78.791,79.21,79.619,80.028,80.447,80.876,81.285,81.704,82.113,82.542,82.951,83.371,83.78,84.209,84.618,85.037,85.446,85.875,86.284,86.703,87.132,87.531,87.96,88.369,88.798,89.197,89.626,90.035,90.454,90.863,91.293,91.702,92.121,92.53,92.959,93.976,94.815,96.471,97.309,98.147,99.803,100.641,101.479,103.136,103.984,104.802,106.468,107.316,108.134,109.8,110.659,111.467,113.362,113.791,114.21,114.62,115.029,115.448,115.877,116.286,116.715,117.114,117.543,117.952,118.371,118.78,119.209,119.618,120.037,120.446,120.875,121.284,121.703,122.112,122.541,122.951,123.37,123.779,124.198,124.627,125.036,125.465,126.073,126.702,127.121,127.53,127.959,128.368,128.787,129.196,129.625,130.034,130.454,130.863,131.292,131.701,132.12,132.529,132.948,133.377,133.786,134.195,134.614,135.043,135.452,135.871,136.28,136.709,137.118,137.537,137.946,138.376,138.785,139.204,139.613,140.042,140.451,140.87,141.279,141.708,142.127,142.536,142.945,143.364,143.793,144.202,144.631,145.03,145.459,145.868,146.288,146.697,147.126,147.535,147.954,148.363,148.792,149.201,149.62,150.029,150.458,150.877,151.286,151.695,152.114,152.543,152.952,153.361,153.78,154.21,154.619,155.038,155.447,155.876,156.285,156.704,157.113,157.542,157.951,158.37,158.779,159.208,159.607,160.036,160.445,160.864,161.293,161.702,162.132,162.531,162.96,163.369,163.798,164.197,164.626,165.035,165.454,165.863,166.292,166.701,167.12,167.529,167.958,168.367,168.786,169.195,169.624,170.044,170.453,170.862,171.281,171.71,172.119,172.538,172.947,173.576,173.995,174.404,174.823,175.671,176.08,176.489],[0.81,0.81,0.77,0.86,0.78,0.81,0.8,0.86,0.76,0.82,0.82,0.84,0.77,0.82,0.83,0.83,0.81,0.84,0.83,0.79,0.84,0.83,0.82,0.76,0.85,0.81,0.8,0.8,0.86,0.77,0.82,0.82,0.85,0.75,0.83,0.82,0.83,0.81,0.83,0.83,0.8,0.86,0.82,0.84,0.77,0.83,0.79,0.8,0.78,0.85,0.77,0.79,0.81,0.84,0.76,0.85,0.83,0.84,0.79,0.89,0.83,0.82,0.82,0.82,0.82,0.78,0.85,0.8,0.8,0.77,0.86,0.78,0.81,0.8,0.85,0.75,0.83,0.82,0.84,0.78,0.83,0.83,0.81,0.83,0.82,0.83,0.78,0.84,0.81,0.81,0.77,0.87,0.78,0.8,0.8,0.87,0.76,0.83,0.82,0.82,0.77,0.86,0.83,0.83,0.8,0.8,0.82,0.8,0.85,0.82,0.8,0.75,0.87,0.8,0.78,0.81,0.84,0.77,0.45,1.0,0.9,1.0,0.99,1.0,0.97,1.0,1.0,0.96,0.96,0.98,1.0,0.92,1.0,0.96,0.97,0.95,1.0,0.92,0.97,0.98,1.0,0.91,1.0,1.0,1.0,0.96,0.97,1.0,0.95,0.99,0.96,1.0,0.96,1.0,0.97,0.97,0.96,1.0,0.93,0.98,0.96,1.0,0.9,1.0,0.99,1.0,0.94,1.0,1.0,0.98,0.97,0.99,0.99,0.94,1.0,0.97,0.96,0.93,1.0,0.94,0.94,0.97,1.0,0.91,1.0,0.99,1.0,0.93,1.0,1.0,1.0,0.97,1.0,1.0,0.96,1.0,1.0,0.99,0.94,1.0,0.94,0.97,0.95,1.0,0.92,0.99,0.99,1.0,0.93,1.0,0.98,1.0,0.98,1.0,1.0,0.45,0.45,0.45,0.45,0.45,0.45,0.45,0.45,0.45,0.45,0.45,0.45,0.45,0.45,0.45,0.45,0.45,0.8,0.81,0.77,0.85,0.78,0.82,0.79,0.88,0.75,0.83,0.82,0.86,0.76,0.85,0.83,0.83,0.81,0.81,0.83,0.8,0.84,0.79,0.82,0.77,0.86,0.79,0.8,0.75,0.86,0.76,0.45,1.0,0.9,1.0,1.0,1.0,0.96,1.0,1.0,0.96,0.99,0.98,0.98,0.92,1.0,0.96,0.96,0.95,1.0,0.93,0.95,0.98,1.0,0.91,0.99,1.0,0.96,0.96,1.0,1.0,0.97,0.99,0.99,1.0,0.93,1.0,0.95,0.97,0.95,1.0,0.98,0.98,0.97,1.0,0.92,1.0,1.0,1.0,0.94,1.0,1.0,0.98,0.99,0.99,0.99,0.94,1.0,0.97,0.95,0.93,1.0,0.94,0.97,0.97,1.0,0.91,0.97,0.99,1.0,0.93,1.0,1.0,0.99,0.97,0.96,1.0,0.96,1.0,0.98,0.99,0.92,1.0,0.95,0.97,0.94,1.0,0.93,0.99,1.0,1.0,0.92,1.0,1.0,1.0,0.98,1.0,1.0,0.8,0.82,0.82,0.81,0.77,0.84,0.79,0.81,0.78,0.86,0.77,0.83,0.81,0.88,0.76,0.82,0.45,0.45,0.45,0.45,0.45,0.45,0.45]]];
+const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+let full=true;
+function setStageMode(v){full=v;section.classList.toggle('stage-mode',v);$('street-player-toggle').setAttribute('aria-pressed',String(!v));$('street-player-toggle').title=v?'切換完整播放器':'切換滿版';$('street-player-toggle').setAttribute('aria-label',$('street-player-toggle').title);section.querySelector('.music-body').hidden=false}
+$('street-player-toggle').onclick=()=>setStageMode(!full);setStageMode(true);
+$('street-exit').onclick=()=>{a.pause();location.hash='home'};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!section.hidden){a.pause();location.hash='home'}});
+function resetMap(){preview.checked=false}
+strength.oninput=()=>{$('classified-brightness-value').value=strength.value+'%'};
+strength.oninput();
+let lastBeat=-1;
+function lighting(){
+ requestAnimationFrame(lighting);if(section.hidden)return;
+ const playing=!a.paused&&!a.ended,t=a.currentTime||0,level=Number(strength.value)/100;
+ const [times,weights]=detectedBeats[selected];let left=0,right=times.length;
+ while(left<right){const mid=(left+right)>>1;if(times[mid]<=t+.035)left=mid+1;else right=mid}
+ const i=left-1,age=i>=0?t-times[i]+.035:1;
+ const pulse=i>=0&&age>=0&&age<.155?weights[i]*smooth(age/.048)*(1-smooth((age-.05)/.105)):0;
+ const steady=preview.checked||!enabled.checked||reduced.matches;
+ // The photo is fully black between detected kick transients, not a permanently lit overlay.
+ // Only a broad band of the original printed signs illuminates on each pulse.
+ if(i!==lastBeat){lastBeat=i;light.style.setProperty('--light-x',[28,70,48][Math.max(0,Math.floor(i/4))%3]+'%');light.style.setProperty('--light-y',[47,54,40][Math.max(0,Math.floor(i/4))%3]+'%')}
+ art.style.opacity=steady?String(level):'0';light.style.opacity=steady||!playing?'0':String(pulse*level);
+ stage.dataset.beat=String(i);stage.dataset.light=String(steady?level:playing?pulse*level:0);
 }
-stage.addEventListener('pointermove',updatePointer);stage.addEventListener('pointerdown',updatePointer);
-stage.addEventListener('pointerleave',()=>{if(!drag){hover=false;pointerLight.classList.remove('light-active');if(!tilt)targetX=targetY=0}});
-stage.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')pointerLight.classList.remove('light-active')});stage.addEventListener('pointercancel',()=>pointerLight.classList.remove('light-active'));
-stage.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,panX,panY,tx:targetX,ty:targetY};hover=true;stage.setPointerCapture(e.pointerId);stage.classList.add('dragging')});
-stage.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  targetX=clamp(drag.tx-dx/stage.clientWidth*3,-1,1);targetY=clamp(drag.ty-dy/stage.clientHeight*2.2,-1,1);
-  // Portrait cover browsing is a separate camera framing action; depth motion is always
-  // computed from the common parallax vector, not from the CSS translation.
-  if(stage.clientHeight>stage.clientWidth*1.2){panX=drag.panX+dx*1.3;reposition();}
-  updatePointer(e);
-});
-function stopDrag(){drag=null;stage.classList.remove('dragging')}
-stage.addEventListener('pointerup',stopDrag);stage.addEventListener('pointercancel',stopDrag);stage.addEventListener('lostpointercapture',stopDrag);
-stage.addEventListener('keydown',e=>{const delta={ArrowLeft:[.25,0],ArrowRight:[-.25,0],ArrowUp:[0,.25],ArrowDown:[0,-.25]}[e.key];if(delta){e.preventDefault();hover=true;targetX=clamp(targetX+delta[0],-1,1);targetY=clamp(targetY+delta[1],-1,1);}});
-function orientation(e){
-  if(!tilt||!Number.isFinite(e.gamma)||!Number.isFinite(e.beta))return;
-  if(!gyroBase)gyroBase={g:e.gamma,b:e.beta};
-  gyroX=clamp((e.gamma-gyroBase.g)/28,-1,1);gyroY=clamp((e.beta-gyroBase.b)/28,-1,1);
-}
-window.addEventListener('deviceorientation',orientation,{passive:true});
-if('DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches)gyroButton.hidden=false;
-gyroButton.onclick=async()=>{
-  if(tilt){tilt=false;gyroBase=null;gyroX=gyroY=targetX=targetY=0;gyroButton.setAttribute('aria-pressed','false');$('rave-motion-status').textContent='手機傾斜已關閉';return;}
-  try{if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted')throw Error('permission');tilt=true;gyroBase=null;gyroButton.setAttribute('aria-pressed','true');$('rave-motion-status').textContent='手機傾斜已啟用';}
-  catch(e){$('rave-motion-status').textContent='未開啟感應器，可用拖曳操作';gyroButton.title='未開啟感應器，可用拖曳操作';}
-};
-window.addEventListener('resize',()=>{if(!musicSection.hidden)initPan()});
-function setStageMode(full){musicSection.classList.toggle('stage-mode',full);$('street-player-toggle').setAttribute('aria-pressed',String(!full));$('street-player-toggle').setAttribute('aria-label',full?'切換完整播放器':'切換滿版演出');$('street-player-toggle').title=full?'切換完整播放器':'切換滿版演出';document.querySelector('#music-player .music-body').hidden=false;viewMode=full}
-$('street-player-toggle').onclick=()=>setStageMode(!viewMode);
-function exitStage(){a.pause();location.hash='home'}
-$('street-exit').onclick=exitStage;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!musicSection.hidden)exitStage()});
-setStageMode(true);
-function whenVisible(){if(!musicSection.hidden&&!sceneVisible){sceneVisible=true;initPan()}else if(musicSection.hidden){sceneVisible=false}}window.addEventListener('hashchange',()=>requestAnimationFrame(whenVisible));requestAnimationFrame(whenVisible);
-const rand=(()=>{let s=81923;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)})();
-const dust=Array.from({length:8},()=>({x:rand()*1600,y:rand()*900,v:5+rand()*20,r:.5+rand()*1.65,a:.05+rand()*.18,phase:rand()*6.28,z:.35+rand()*1.05}));
-const sheets=Array.from({length:0},(_,i)=>({x:400+rand()*1050,y:740+rand()*135,v:12+rand()*29,r:3+rand()*5,angle:rand()*6.28,speed:.5+rand()*1.8,phase:rand()*6.28,shade:['#b8aa90','#948779','#b0a388','#a38c73'][i%4]}));
-let gust={born:0,x:570,y:625,angle:0};let last=performance.now(),clock=0,low=0,mid=0,high=0,hit=0,lastPulse=0,baseLow=.15;
-function avgBand(lo,hi){if(!analyser||!freqData||!audioCtx)return 0;const hz=audioCtx.sampleRate/analyser.fftSize,first=Math.max(1,Math.ceil(lo/hz)),end=Math.min(freqData.length-1,Math.floor(hi/hz));let energy=0,n=0;for(let i=first;i<=end;i++){const v=freqData[i]/255;energy+=v*v;n++}return n?Math.sqrt(energy/n):0}
-function sampleAudio(t,dt){let l=0,m=0,h=0;const playing=!a.paused&&!a.ended;
-if(playing&&analyser&&freqData){analyser.getByteFrequencyData(freqData);l=avgBand(30,160);m=avgBand(160,1350);h=avgBand(1350,7600)}
-// The low-band onset is smoothed and rate-limited; only small localized lights react.
-if(playing){baseLow+= (l-baseLow)*Math.min(dt*1.5,.1);if(l>baseLow+.055&&l>.17&&t-lastPulse>.29){hit=1;lastPulse=t}}
-const ease=(prev,val)=>prev+(val-prev)*Math.min(1,dt*(val>prev?7:4));low=ease(low,l);mid=ease(mid,m);high=ease(high,h);hit*=Math.exp(-dt*4.6)}
-function glow(x,y,rx,ry,color,a0){if(a0<=.002)return;fc.save();fc.translate(x,y);fc.scale(rx,ry);const g=fc.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba('+color+','+a0.toFixed(3)+')');g.addColorStop(.28,'rgba('+color+','+(a0*.45).toFixed(3)+')');g.addColorStop(1,'rgba('+color+',0)');fc.fillStyle=g;fc.fillRect(-1,-1,2,2);fc.restore()}
-function poly(points,color,alpha){if(alpha<=0)return;fc.beginPath();fc.moveTo(...points[0]);for(let i=1;i<points.length;i++)fc.lineTo(...points[i]);fc.closePath();fc.fillStyle='rgba('+color+','+alpha.toFixed(3)+')';fc.fill()}
-function reflect(x,y,w,h,color,a0,phase){fc.save();fc.translate(x,y);fc.rotate(-.11);for(let i=0;i<15;i++){const r=i/14,v=(1-r)*a0*(.65+.35*Math.sin(phase+i*2.21)**2);glow(Math.sin(i*2.61+phase)*w*.11,i*h/15,w*(1+r*.8),Math.max(2,h/14),color,v)}fc.restore()}
-function paper(x,y,w,angle,shade,phase){fc.save();fc.translate(x,y);fc.rotate(angle);fc.scale(1,.55+.38*Math.cos(phase));fc.fillStyle='rgba(0,0,0,.22)';fc.fillRect(-w*.6+2,-w*.39+2,w*1.2,w*.78);fc.fillStyle=shade;fc.beginPath();fc.moveTo(-w*.61,-w*.43);fc.lineTo(w*.55,-w*.36);fc.lineTo(w*.63,w*.37);fc.lineTo(-w*.53,w*.42);fc.closePath();fc.fill();fc.fillStyle='rgba(80,65,52,.28)';for(let i=0;i<3;i++)fc.fillRect(-w*.38,-w*.23+i*w*.18,w*.53+i*w*.07,.8);fc.restore()}
-let cursorGlow=0, lastGL=0, parallaxX=0, parallaxY=0;
-function updateScene(now){requestAnimationFrame(updateScene);whenVisible();const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;if(musicSection.hidden)return;clock+=dt;sampleAudio(clock,dt);fc.clearRect(0,0,1600,900);
-const playing=!a.paused&&!a.ended;
-const bass=reduce?.025:low*.48+hit*.23,body=reduce?.015:mid*.52,treble=reduce?.01:high*.42;
-// Draw color on the light sources, their immediate surfaces, and wet-pavement reflections.
-fc.globalCompositeOperation='screen';
-// Positions follow the painted junction: fluorescent tubes on the right,
-// temple lanterns and street light on the left, and their wet pavement reflections.
-// Image-aligned depth and normals, instead of a single planar glow.
-const pointerBox=world.getBoundingClientRect();
-const cursor=lastPointer?[clamp((lastPointer.clientX-pointerBox.left)/pointerBox.width,0,1),clamp((lastPointer.clientY-pointerBox.top)/pointerBox.height,0,1)]:[.5,.5];
-const active=pointerLight.classList.contains('light-active');
-cursorGlow+=(Number(active)-cursorGlow)*Math.min(1,dt*9);
-const strength=Number(depthControl.value)/1000*.33;
-let tx=targetX,ty=targetY;
-if(tilt&&!drag){tx=gyroX;ty=gyroY;}else if(!hover&&!drag&&playing&&$('rave-drift').checked){tx=Math.sin(clock*.20)*.10;ty=Math.sin(clock*.16)*.055;}
-parallaxX+=(clamp(tx*strength,-.028,.028)-parallaxX)*Math.min(1,dt*6);
-parallaxY+=(clamp(ty*strength*.68,-.018,.018)-parallaxY)*Math.min(1,dt*6);
-const renderer=window.streetRenderer;
-if(renderer?.ready && now-lastGL>31){
- lastGL=now;renderer.draw({offset:reduce?[0,0]:[parallaxX,parallaxY],pointer:cursor,lamp:cursorGlow*.75,music:playing?[bass*.9+hit*.14,body*.45,treble*.23]:[0,0,0],redLevel:Number(redControl.value)/70,cover:coverFactor});
-}
-if(!renderer?.ready){
- const red=playing?(.013+bass*.14):.008;
- glow(1405,185,58,76,'255,52,28',red*.65);
-}
-fc.globalCompositeOperation='source-over';
-const parX=panX/Math.max(zoom,1)*.16,parY=panY/Math.max(zoom,1)*.12;
-if(!reduce){for(const p of dust){p.x+=dt*p.v*(.7+.3*Math.sin(clock*.8+p.phase));p.y+=dt*Math.sin(clock*.66+p.phase)*5;if(p.x>1610)p.x=-10;if(p.y>900)p.y=0;if(p.y<0)p.y=900;const alpha=p.a*(.6+.3*Math.sin(clock*.9+p.phase)+.17*mid);fc.beginPath();fc.arc(p.x+parX*p.z,p.y+parY*p.z,p.r,0,Math.PI*2);fc.fillStyle='rgba(220,217,193,'+clamp(alpha,0,.48).toFixed(2)+')';fc.fill()}
-for(const p of sheets){p.x+=dt*p.v*(1+.35*Math.sin(clock*.48+p.phase));p.angle+=dt*p.speed*.45;p.y+=dt*Math.sin(clock*.75+p.phase)*3;if(p.x>1650){p.x=-50;p.y=740+rand()*140}const lift=Math.max(0,Math.sin(clock*.7+p.phase))*15;paper(p.x+parX*1.4,p.y-lift+parY,p.r,p.angle,p.shade,clock*.7+p.phase)}
-}
-}
-requestAnimationFrame(updateScene);
+requestAnimationFrame(lighting);
 })();
