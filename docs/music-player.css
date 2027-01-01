@@ -158,3 +158,9 @@ body:has(#music-player:not([hidden])){overflow:hidden;background:#111}
 #music-player #classified-flash,#music-player #classified-preview{accent-color:#e8e1d5}
 #music-player .classified-settings input[type=range]{flex:1}
 #music-player .classified-settings small{color:#b8b6af;font-size:11px}
+
+/* Central projection railway scene. */
+#music-player .street-stage{background:#101112;cursor:grab;touch-action:none;}
+#music-player #rail-original{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;}
+#music-player #street-gl.ready{opacity:1;}
+#music-player #rail-motion-status:empty{display:none;}
