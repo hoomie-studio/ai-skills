@@ -1,0 +1,44 @@
+# 都市照片質感與即時貼圖光影
+
+## 背景
+音樂舞台想呈現一個普通都市夜晚中，讓人願意停下來聽歌的空間。使用者肯定第一張青白螢光燈廊道的質感，後續水彩街景則被指出一眼有 AI 感。因此改以紀實環境攝影為美術方向；背景可以是都市街區、廢棄建築或能望見城市的角落。
+
+## 原圖分析
+| 項目 | 為什麼有效 |
+|---|---|
+| 光源 | 一盞青白螢光燈照著水泥，遠處只有很小的暖黃燈。色溫差來自實際光源。 |
+| 材質 | 潮濕水泥、管線鏽蝕、地面水漬細而自然；表面不覆蓋一致的紋理。 |
+| 構圖 | 近處牆面與管線、遠處入口有深度；日常物件有用途，沒有展示式堆砌。 |
+| 明暗 | 暗部有層次，亮處集中在燈附近；沒有整體高對比描線或人工發光。 |
+| 取捨 | 影像像散步中偶然拍下的場景，無人也有使用痕跡。 |
+
+## 固定提示詞
+> Candid nighttime environmental photograph of an ordinary lived-in East Asian urban space, seen from a neglected concrete building or utility passage. Realistic perspective, plausible construction, naturally worn matte surfaces, subtle damp texture and honest imperfections. Existing practical cyan-white fluorescent light, one distant warm tungsten light, realistic falloff and reflections on wet ground; low saturation, natural shadow detail, selective clarity. Unposed documentary photography, no artificial cinematic exaggeration, no neon overload, no fake lettering, no excess props, no illustration or CGI polish. Full-bleed wide landscape, no people, no interface.
+
+場景可以更換為「台灣老公寓屋頂與都市天際線」「廢棄建築內向街區望出」「香港街面後巷」。固定畫法、曝光和材質；只更換構圖及場景。
+
+## 貼圖流程
+| 貼圖 | 功能 |
+|---|---|
+| Color / diffuse | 原始色彩（若只有照片，仍含原始烘焙光，不能稱為純反照率） |
+| Depth | 相對遠近，近物亮、遠物暗，控制視差與遮擋 |
+| Normal | 每個像素向著哪個方向，控制即時打光 |
+| Roughness / emissive masks | 不同表面反光的程度；實際燈具及周圍光區分開 |
+| WebGL shader | 同一組 UV 對齊取樣，迭代反推像素以降低深度交界撕裂；依光線與法線夾角計算照明 |
+
+流程：先選照片，再用人工分區或單張深度模型估計深度；將深度梯度轉成法線，校正材質及光源遮罩，最後以 WebGL 全螢幕繪製，不走三維幾何重建。原圖及貼圖保持相同寬高比、像素位置一致。若使用單張圖，遮擋後方的真實景物不可知，拖曳幅度要適度。
+
+## 驗收
+1. 先用原圖與生成圖並排，看光照方向、材質及透視合理性，不以生成器的名稱代替判斷。
+2. 用同一固定提示詞換兩種場景，保留失敗原因。
+3. 近處與遠處移動幅度不同、深度交界不出現明顯裂縫。
+4. 滑鼠打光隨表面方向與遠近改變；不同燈具依音樂分頻起伏，而非整幅畫閃爍。
+5. 實測手機與桌面滿版、音樂切換、播放、暫停、拖曳；尊重減少動態效果設定。
+
+## 參考
+- [Codrops — Fake 3D Image Effect with WebGL](https://tympanus.net/codrops/2019/02/20/how-to-create-a-fake-3d-image-effect-with-webgl/)：從對齊深度圖進行視差。
+- [3D parallax from one photo](https://dev.to/sss_ec8db2b6aa43a4e969595/3d-parallax-from-one-photo-and-a-depth-map-in-one-webgl-fragment-shader-n19)：反解來源像素、阻尼迭代與邊界裁切。
+- [Codrops — Relighting Images with Depth Maps and Three.js](https://tympanus.net/codrops/2026/08/19/relighting-images-with-depth-maps-and-three-js/)：深度梯度轉法線與深度遮擋採樣。
+- [Unicorn Studio — Image Depth & Relighting](https://www.unicorn.studio/docs/image-depth-relighting/)：對齊深度、法線、色彩與材質控制。
+- [LearnOpenGL — Deferred Shading](https://learnopengl.com/advanced-lighting/deferred-shading)：借用 G-buffer 的位置、顏色、法線與材質分工，不使用真正幾何通道。
+- 使用者提供的 [RareSites Relight a Photo](https://www.raresites.app/tutorials/webgl-lighting-depth-map-cursor-shadows) 本次未讀取成功；上述 Codrops relighting 一文可直接驗證其同類方法。
