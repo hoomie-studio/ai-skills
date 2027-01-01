@@ -2,9 +2,9 @@
 
 來源：[零度解說原影片（2026-09-16）](https://www.youtube.com/watch?v=JUu_J2NvoDA)｜[作者圖文教學與工作流](https://www.freedidi.com/25480.html)
 
-![作者的合成參考圖：左側固定桌面，右側提供人物外型](https://www.freedidi.com/wp-content/uploads/2026/09/H3%E5%8F%82%E8%80%83%E5%9B%BE_%E7%94%B5%E8%84%91%E6%A1%8C%E9%9D%A2_%E6%B2%99%E5%8F%91_%E4%BA%BA%E7%89%A9.png)
+![作者的合成參考圖：左側固定桌面，右側提供人物外型](assets/study-40-desktop-reference.png)
 
-上圖是原作者提供的合成參考圖。左側決定空間、沙發和視角，右側決定人物外型；輸出只呈現左側的空間與其中的人物。
+上圖是原作者提供的合成參考圖。左側決定空間、沙發和視角，右側決定人物外型；輸出只呈現左側的空間與其中的人物。[原圖](https://www.freedidi.com/wp-content/uploads/2026/09/H3%E5%8F%82%E8%80%83%E5%9B%BE_%E7%94%B5%E8%84%91%E6%A1%8C%E9%9D%A2_%E6%B2%99%E5%8F%91_%E4%BA%BA%E7%89%A9.png)
 
 ## 1. 桌面角色的原理
 
