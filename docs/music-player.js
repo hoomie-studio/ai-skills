@@ -14,7 +14,7 @@ for(const b of document.querySelectorAll('[data-music-track]'))b.onclick=()=>sel
 $('music-center').onclick=toggle;
 $('music-seek').oninput=()=>{if(Number.isFinite(a.duration)){a.currentTime=Number($('music-seek').value);sync()}};
 $('music-loop').onclick=()=>{a.loop=!a.loop;$('music-loop').setAttribute('aria-pressed',String(a.loop))};
-$('music-menu').onclick=()=>{const list=$('music-list');list.hidden=!list.hidden;$('music-menu').setAttribute('aria-expanded',String(!list.hidden));if(!list.hidden){$('music-settings').hidden=true;$('music-settings-toggle').setAttribute('aria-expanded','false')}};$('music-settings-toggle').onclick=()=>{const panel=$('music-settings');panel.hidden=!panel.hidden;$('music-settings-toggle').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){$('music-list').hidden=true;$('music-menu').setAttribute('aria-expanded','false')}};$('music-minimize').onclick=()=>{const body=document.querySelector('#music-player .music-body');body.hidden=!body.hidden;$('music-minimize').setAttribute('aria-pressed',String(body.hidden))};$('music-maximize').onclick=()=>{const win=document.querySelector('#music-player .music-window');const big=win.classList.toggle('is-maximized');$('music-maximize').setAttribute('aria-pressed',String(big));document.querySelector('#music-player .music-body').hidden=false;$('music-minimize').setAttribute('aria-pressed','false')};$('music-close').onclick=()=>{a.pause();location.hash='home'};
+$('music-menu').onclick=()=>{const list=$('music-list');list.hidden=!list.hidden;$('music-menu').setAttribute('aria-expanded',String(!list.hidden));if(!list.hidden){if(typeof resetMap==='function')resetMap();$('music-settings').hidden=true;$('music-settings-toggle').setAttribute('aria-expanded','false')}};$('music-settings-toggle').onclick=()=>{const panel=$('music-settings');panel.hidden=!panel.hidden;if(panel.hidden&&typeof resetMap==='function')resetMap();$('music-settings-toggle').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){$('music-list').hidden=true;$('music-menu').setAttribute('aria-expanded','false')}};$('music-minimize').onclick=()=>{const body=document.querySelector('#music-player .music-body');body.hidden=!body.hidden;$('music-minimize').setAttribute('aria-pressed',String(body.hidden))};$('music-maximize').onclick=()=>{const win=document.querySelector('#music-player .music-window');const big=win.classList.toggle('is-maximized');$('music-maximize').setAttribute('aria-pressed',String(big));document.querySelector('#music-player .music-body').hidden=false;$('music-minimize').setAttribute('aria-pressed','false')};$('music-close').onclick=()=>{a.pause();location.hash='home'};
 $('music-shuffle').onclick=()=>{shuffle=!shuffle;$('music-shuffle').setAttribute('aria-pressed',String(shuffle))};
 $('music-visual-toggle').onclick=()=>{visual=!visual;canvas.hidden=!visual;$('music-cover').hidden=visual;$('music-visual-toggle').setAttribute('aria-pressed',String(visual));$('music-visual-toggle').title=visual?'顯示封面':'顯示節拍動畫'};
 function refreshFavorite(){const active=favorites.includes(tracks[selected].name);$('music-favorite').setAttribute('aria-pressed',String(active))}$('music-favorite').onclick=()=>{const name=tracks[selected].name;favorites=favorites.includes(name)?favorites.filter(x=>x!==name):[...favorites,name];try{localStorage.setItem('mira-music-favorites',JSON.stringify(favorites))}catch{}refreshFavorite()};refreshFavorite();
@@ -27,16 +27,17 @@ c.restore();c.fillStyle='rgba(0,0,0,.10)';for(let y=0;y<H;y+=4)c.fillRect(0,y,W,
 const stage=$('street-stage'),world=$('street-world'),fx=$('street-fx'),fc=fx.getContext('2d'),musicSection=document.querySelector('#music-player');
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let panX=0,panY=0,anchorX=0,anchorY=0,drag=null,viewMode=false,sceneVisible=false;
-const zoom=1.025,clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-let targetX=0,targetY=0,hover=false,tilt=false,gyroX=0,gyroY=0,gyroBase=null;
+const zoom=1.0,clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+let coverFactor=1.08;let targetX=0,targetY=0,hover=false,tilt=false,gyroX=0,gyroY=0,gyroBase=null;
 const depthControl=$('rave-depth-strength'),redControl=$('rave-red-strength'),gyroButton=$('street-gyro'),mapSelect=$('rave-map-select');
 depthControl.oninput=()=>{$('rave-depth-number').value=(Number(depthControl.value)/1000).toFixed(3)};
 redControl.oninput=()=>{$('rave-red-number').value=(Number(redControl.value)/100).toFixed(2)};
+function resetMap(){mapSelect.value='scene';mapSelect.onchange();}
 const mapURLs={albedo:'assets/rave-albedo.jpg',depth:'assets/rave-depth.png',normal:'assets/rave-normal.png',pillar:'assets/rave-pillar.png'};
 mapSelect.onchange=()=>{const img=$('street-map-preview'),mode=mapSelect.value;img.hidden=mode==='scene';if(!img.hidden)img.src=mapURLs[mode];img.alt=mode==='scene'?'場景':mapSelect.selectedOptions[0].textContent};
 function limits(){return [Math.max(0,(world.clientWidth*zoom-stage.clientWidth)/2),Math.max(0,(world.clientHeight*zoom-stage.clientHeight)/2)]}
 function reposition(){const [mx,my]=limits();panX=clamp(panX,-mx,mx);panY=clamp(panY,-my,my);world.style.transform='translate(-50%,-50%) translate3d('+panX.toFixed(2)+'px,'+panY.toFixed(2)+'px,0) scale('+zoom+')'}
-function initPan(){const portrait=stage.clientHeight>stage.clientWidth*1.2;panX=portrait?-Math.min(limits()[0],world.clientWidth*.30):0;panY=0;reposition();anchorX=panX;anchorY=panY;targetX=targetY=0}
+function initPan(){const ratio=stage.clientWidth/stage.clientHeight;coverFactor=ratio>=1.70?1.08:ratio>.85?1.035:1.06;world.style.setProperty('--rave-cover',coverFactor.toFixed(3));const portrait=stage.clientHeight>stage.clientWidth*1.2;panX=portrait?-Math.min(limits()[0],world.clientWidth*.30):0;panY=0;reposition();anchorX=panX;anchorY=panY;targetX=targetY=0}
 const pointerLight=$('street-lit');let lastPointer=null;
 function updatePointer(e){
   const box=world.getBoundingClientRect(),frame=stage.getBoundingClientRect();
@@ -115,7 +116,7 @@ parallaxX+=(clamp(tx*strength,-.028,.028)-parallaxX)*Math.min(1,dt*6);
 parallaxY+=(clamp(ty*strength*.68,-.018,.018)-parallaxY)*Math.min(1,dt*6);
 const renderer=window.streetRenderer;
 if(renderer?.ready && now-lastGL>31){
- lastGL=now;renderer.draw({offset:reduce?[0,0]:[parallaxX,parallaxY],pointer:cursor,lamp:cursorGlow*.75,music:playing?[bass*.9+hit*.14,body*.45,treble*.23]:[0,0,0],redLevel:Number(redControl.value)/70});
+ lastGL=now;renderer.draw({offset:reduce?[0,0]:[parallaxX,parallaxY],pointer:cursor,lamp:cursorGlow*.75,music:playing?[bass*.9+hit*.14,body*.45,treble*.23]:[0,0,0],redLevel:Number(redControl.value)/70,cover:coverFactor});
 }
 if(!renderer?.ready){
  const red=playing?(.013+bass*.14):.008;

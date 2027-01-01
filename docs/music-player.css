@@ -147,3 +147,5 @@ body:has(#music-player:not([hidden])){overflow:hidden;background:#111}
 #music-player .rave-settings output{font:11px monospace;min-width:36px;text-align:right}
 #music-player .rave-settings select{flex:1;border:1px solid #8b898166;background:#252729;color:#eee;padding:4px;font-size:12px}
 #music-player #rave-motion-status:empty{display:none}
+
+#music-player .street-backdrop,#music-player .street-lit,#music-player #street-map-preview{transform:scale(var(--rave-cover,1.035));transform-origin:center}

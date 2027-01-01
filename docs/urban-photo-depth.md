@@ -68,3 +68,5 @@
 - Albedo 本次是單張照片近似去光，保有部分原始光影，不宣稱等同測量得到的反照率。
 
 [場景](assets/rave-room.jpg) · [Albedo](assets/rave-albedo.jpg) · [Depth](assets/rave-depth.png) · [Normal](assets/rave-normal.png) · [前景柱](assets/rave-pillar.png)
+
+補充：不同螢幕比例自適應 cover 倍率（1.035–1.08），確保主要光源與近柱盡量保留，同時維持防露邊的安全位移幅度。

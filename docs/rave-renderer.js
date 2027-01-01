@@ -22,14 +22,14 @@
     const depthAt=(u,v)=>dep[at(u,v)]/255;
     window.streetRenderer={
       get ready(){return ready},
-      draw({offset,pointer,lamp,music,redLevel=1}){
+      draw({offset,pointer,lamp,music,redLevel=1,cover=1.08}){
         if(!ready)return false;const t=performance.now();if(t-last<85)return true;
         const beat=clamp(music[0]+music[1]*.22,0,1),red=redLevel*(1+beat*.20);
         data(cv,offset,lamp,red);
         const neutral=Math.abs(offset[0])+Math.abs(offset[1])<.0002&&lamp<.008&&beat<.012&&Math.abs(redLevel-1)<.01;
         if(neutral){cv.classList.remove('ready');lastKey='';return true;}
-        const key=[...offset,...pointer,lamp,red].map((x,i)=>x.toFixed(i<2?4:2)).join(',');if(key===lastKey)return true;lastKey=key;last=t;
-        const px=(pointer[0]-.5)/1.08+.5,py=(pointer[1]-.5)/1.08+.5;
+        const key=[...offset,...pointer,lamp,red,cover].map((x,i)=>x.toFixed(i<2?4:2)).join(',');if(key===lastKey)return true;lastKey=key;last=t;
+        const px=(pointer[0]-.5)/cover+.5,py=(pointer[1]-.5)/cover+.5;
         const lightDepth=Math.min(1.25,depthAt(px,py)+.32),b=out.data;
         const color=new Float32Array(3),fc=new Float32Array(3);
           const shade=(pixels,nm,idx,su,sv,z,fg,result)=>{
@@ -54,7 +54,7 @@
             result[0]=r;result[1]=g;result[2]=bl;
           };
         for(let iy=0;iy<H;iy++)for(let ix=0;ix<W;ix++){
-          const u=(ix/(W-1)-.5)/1.08+.5,v=(iy/(H-1)-.5)/1.08+.5,dst=(iy*W+ix)*4;
+          const u=(ix/(W-1)-.5)/cover+.5,v=(iy/(H-1)-.5)/cover+.5,dst=(iy*W+ix)*4;
           const ew=edgeWeights[at(u,v)/4];let pu=u,pv=v;
           for(let k=0;k<5;k++){const z=depthAt(pu,pv)-.4;pu=lerp(pu,u+offset[0]*ew*z,.5);pv=lerp(pv,v+offset[1]*ew*z,.5);}
           // Independent foreground UV: it is never warped using background depth.
@@ -85,7 +85,7 @@
   varying vec2 vUV;
   uniform sampler2D uAlbedo,uDepth,uNormal,uMaterial,uPillar,uPillarNormal;
   uniform vec2 uOffset,uPointer;
-  uniform float uLamp,uAspect,uRed,uBeat;
+  uniform float uLamp,uAspect,uRed,uBeat,uCover;
   float d(vec2 p){return texture2D(uDepth,clamp(p,0.,1.)).r;}
   vec3 lin(vec3 c){return pow(max(c,vec3(0.)),vec3(2.2));}
   vec3 srgb(vec3 c){return pow(clamp(c,0.,1.),vec3(1./2.2));}
@@ -106,7 +106,7 @@
       c.g+=material.r*uBeat*uRed*.025;
     }
     if(uLamp>.002){
-      vec2 lp=(uPointer-.5)/1.08+.5;
+      vec2 lp=(uPointer-.5)/uCover+.5;
       float lz=min(1.25,d(lp)+.32);
       vec2 delta=lp-p;
       vec3 lv=vec3(delta.x*uAspect,delta.y,(lz-z)*.52+.11);
@@ -121,7 +121,7 @@
     return c;
   }
   void main(){
-    vec2 uv=(vUV-.5)/1.08+.5;
+    vec2 uv=(vUV-.5)/uCover+.5;
     float z=d(uv);
     float e=max(max(abs(d(uv+vec2(.003,0.))-z),abs(d(uv-vec2(.003,0.))-z)),max(abs(d(uv+vec2(0.,.005))-z),abs(d(uv-vec2(0.,.005))-z)));
     vec2 delta=uOffset*(1.-.8*smoothstep(.028,.158,e)),p=uv;
@@ -144,8 +144,8 @@
   const un=name=>gl.getUniformLocation(program,name);
   let ready=false,lost=false;
   function texture(img,i){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.uniform1i(un(names[i]),i);}
-  window.streetRenderer={get ready(){return ready&&!lost},draw({offset,pointer,lamp,music,redLevel=1}){
-    if(!ready||lost)return false;const beat=clamp(music[0]+music[1]*.22,0,1);gl.uniform2f(un('uOffset'),...offset);gl.uniform2f(un('uPointer'),...pointer);gl.uniform1f(un('uLamp'),lamp);gl.uniform1f(un('uBeat'),beat);gl.uniform1f(un('uRed'),redLevel);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);data(initial,offset,lamp,redLevel*(1+beat*.20));return true;
+  window.streetRenderer={get ready(){return ready&&!lost},draw({offset,pointer,lamp,music,redLevel=1,cover=1.08}){
+    if(!ready||lost)return false;const beat=clamp(music[0]+music[1]*.22,0,1);gl.uniform2f(un('uOffset'),...offset);gl.uniform2f(un('uPointer'),...pointer);gl.uniform1f(un('uLamp'),lamp);gl.uniform1f(un('uBeat'),beat);gl.uniform1f(un('uRed'),redLevel);gl.uniform1f(un('uCover'),cover);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);data(initial,offset,lamp,redLevel*(1+beat*.20));return true;
   }};
   Promise.all(urls.map(image)).then(ims=>{ims.forEach(texture);const a=ims[0].width/ims[0].height;initial.width=Math.min(matchMedia('(max-width:700px)').matches?1200:1920,ims[0].width);initial.height=Math.round(initial.width/a);gl.viewport(0,0,initial.width,initial.height);gl.uniform1f(un('uAspect'),a);ready=true;initial.dataset.ready='true';initial.dataset.renderer='webgl';window.streetRenderer.draw({offset:[0,0],pointer:[.5,.5],lamp:0,music:[0,0,0]});initial.classList.add('ready');initial.parentElement.classList.add('webgl-ready');}).catch(e=>{console.warn('Rave texture load',e);fallback(initial);});
   initial.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;initial.classList.remove('ready');initial.parentElement.classList.remove('webgl-ready');fallback(initial);});
