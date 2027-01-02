@@ -56,3 +56,10 @@ NeDO 每次只更新一小步頂點位置，並在迭代中限制會造成碰撞
 4. 基礎模擬完成後，再用 NeDO 開源預訓練模型與相同動作比較效果、計算耗時；網頁版可另評估 WebGPU 移植。
 
 [NeDO 開源程式、模型及範例](https://github.com/zhojyu/nedo)（官方測試環境 Linux／NVIDIA CUDA 12） · [NeDO-Web-Sim](https://github.com/scottstts/NeDO-Web-Sim) · [Unreal Chaos Cloth](https://dev.epicgames.com/documentation/en-us/unreal-engine/panel-cloth-editor-overview) · [Blender 碰撞設定](https://docs.blender.org/manual/en/5.3/physics/cloth/settings/collisions.html)。MetaCloth 完整專案與實作參數尚未確認公開，以上為可驗證的延伸技術。
+
+
+## 流程圖
+
+![人體與骨架、服裝網格、物性與碰撞、逐幀模擬及結果檢查。生成流程示意。](assets/study-34-workflow-illustrated.png)
+
+人體與骨架、服裝網格、物性與碰撞、逐幀模擬及結果檢查。生成流程示意。

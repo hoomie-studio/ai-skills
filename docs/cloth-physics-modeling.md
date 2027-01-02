@@ -76,6 +76,6 @@ Blender 4.3.2 實測：不同碰撞高度的第 50 幀網格與中央剖面，Z 
 
 ## 流程圖
 
-![布料物理建模：從網格與邊界條件到模擬驗收。](assets/rule47-cloth-workflow.svg)
+![布料物理建模：從網格與邊界條件到模擬驗收。](assets/study-47-workflow-illustrated.png)
 
 布料物理建模：從網格與邊界條件到模擬驗收。

@@ -129,3 +129,10 @@ No speech, no background music. Optional quiet ambient room tone only.
 - [ComfyUI H3 官方總覽](https://docs.comfy.org/tutorials/video/minimax/minimax-h3)／[原生 R2V 與續接工作流](https://docs.comfy.org/tutorials/video/minimax/minimax-h3-native)
 - [官方模型檔](https://huggingface.co/Comfy-Org/MiniMax-H3)
 - [Tauri WebviewWindow](https://v2.tauri.app/reference/javascript/api/namespacewebviewwindow/)／[MDN Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API/Using_the_Web_Speech_API)
+
+
+## 流程圖
+
+![固定外型與場景、生成短片、續接片段、即時互動及桌面部署。流程示意，非原工具截圖。](assets/study-40-workflow-illustrated.png)
+
+固定外型與場景、生成短片、續接片段、即時互動及桌面部署。流程示意，非原工具截圖。

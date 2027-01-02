@@ -51,6 +51,6 @@ Saad 原始影片封面：透明水瓶與 14 張照片 [來源](https://www.thre
 
 ## 流程圖
 
-![SfM 相機定位與多視角輪廓約束的建議流程。](assets/study-44-workflow.png)
+![SfM 相機定位與多視角輪廓約束的建議流程。](assets/study-44-workflow-illustrated.png)
 
 SfM 相機定位與多視角輪廓約束的建議流程。

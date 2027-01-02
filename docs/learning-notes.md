@@ -33,7 +33,7 @@ Lauren Tan 是 pstack 的作者。她曾經花很多時間盯著 Agent 寫程式
 - 技術工作流加一張簡潔流程圖，純網站收藏可以省略。HTML figure 標 `data-visual-kind="source"`、`evidence` 或 `workflow`，section 標 `data-workflow="required"` 或 `none`。
 - **固定發布流程（每篇）**：先讀本檔與 [生圖規則](image-cover-design.md)，看 [空拍圖](assets/study-21-integrated-v9.png) 與 [實驗樹圖](assets/study-28-integrated-v9.png) 母版；內文遵循 BLOG 敘事、來源及真實數據；技術流程圖預設用同一生圖模板，3–5 格、每步具體圖示、酒紅粗黑字。若不需漫畫人物，取兩張母版下半部的畫法，不自行換成程式文字框。
 - 發布前打開成品與母版比對字型、配色、步驟、物件圖示、箭頭及文字正確性；再快速讀內文與來源核對，確認後才標 `data-editorial-reviewed="yes"`。生成流程圖標 `data-visual-style="generated-illustration"`、`data-style-reference="study-21,study-28"`、`data-style-reviewed="yes"`。只有真正查看過才能標記。引用原始技術圖或必要精密工程示意，明確標為 `original-source`／`engineering-exception` 並附 `data-style-reason`；不可將例外變成一般流程圖。
-- 以上是流程與標記檢查，程式無法代替美學實際驗收。新文章自 rule-54 起必須通過這些門檻；舊文章逐步沿用固定規格。
+- 以上是流程與標記檢查，程式無法代替美學實際驗收。新文章與所有既有獨立流程圖都必須接受樣式檢核，不得以文章編號排除；rule-54 起仍維持完整內文審閱。影像驗收後記錄 data-style-blob（該圖片的 Git blob SHA）；檔案內容改變時必須重新目視驗收。檢核程式只能阻擋遺漏及不一致，不可替代圖像美感檢查。
 - 發布前執行 `python3 docs/check-study-visuals.py docs/index.html`；若只檢查單篇，可加 `--section rule-XX`。檢核失敗先修正再發布；發布後核對新頁圖片載入。保持快速，主要時間用於撰寫與研究。
 
 

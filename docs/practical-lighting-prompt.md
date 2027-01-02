@@ -51,6 +51,6 @@ Clipcat.app 原始影格：改光前後、2700 K 色溫與濕地反射 [來源](
 
 ## 流程圖
 
-![以同一機位逐項控制燈光和材質的實作流程。](assets/study-45-lighting-workflow.svg)
+![以同一機位逐項控制燈光和材質的實作流程。](assets/study-45-workflow-illustrated.png)
 
 以同一機位逐項控制燈光和材質的實作流程。

@@ -73,6 +73,6 @@ Seo SeongWoo 原始街巷展示影片封面 [來源](https://www.threads.com/@la
 
 ## 流程圖
 
-![Blender 場景轉 Unreal 資產的建議流程與驗收。](assets/study-43-workflow.png)
+![Blender 場景轉 Unreal 資產的建議流程與驗收。](assets/study-43-workflow-illustrated.png)
 
 Blender 場景轉 Unreal 資產的建議流程與驗收。

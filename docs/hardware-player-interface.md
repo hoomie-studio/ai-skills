@@ -65,6 +65,6 @@
 
 ## 流程圖
 
-![播放器原創實作建議：播放狀態機、音訊節點與畫面同步。](assets/study-49-workflow.png)
+![播放器原創實作建議：播放狀態機、音訊節點與畫面同步。](assets/study-49-workflow-illustrated.png)
 
 播放器原創實作建議：播放狀態機、音訊節點與畫面同步。

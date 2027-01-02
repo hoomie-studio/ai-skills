@@ -103,6 +103,6 @@ Humanoit 官方編輯器畫面，Avetis Zakharyan；原始文件圖，本次未�
 
 ## 流程圖
 
-![依官方文件整理的參數化人物建模及本機 Agent 工作流。](assets/rule48-humanoit-workflow.svg)
+![依官方文件整理的參數化人物建模及本機 Agent 工作流。](assets/study-48-workflow-illustrated.png)
 
 依官方文件整理的參數化人物建模及本機 Agent 工作流。

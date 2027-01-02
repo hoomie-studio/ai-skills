@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Quick visual QA: python3 check-study-visuals.py docs/index.html
 
-Checks learning-note navigation entries rule-43 onward. Mark each figure
+Checks rule-43 onward for source/evidence and scans every article's workflow figures for reviewed style, including older entries. Mark each figure
 data-visual-kind="source", "evidence", "workflow", or "concept" (mockup; not evidence). Mark reference-only
 sections data-workflow="none"; for technical notes use "required".
 Optional --remote checks published image URLs in addition to local files.
@@ -9,6 +9,7 @@ Optional --remote checks published image URLs in addition to local files.
 from argparse import ArgumentParser
 from html.parser import HTMLParser
 from pathlib import Path
+from hashlib import sha1
 from re import compile, I, S
 from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
@@ -143,34 +144,68 @@ def check_note(note, site_root, remote=False):
         errors.append('缺少來源截圖或實際驗證結果（source/evidence）')
     if needs_flow and 'workflow' not in kinds:
         errors.append('缺少技術流程圖（workflow）')
-    # Newly published learning notes must use the confirmed style, not merely have an image.
-    # This is a lightweight procedural gate; the art/wording review still needs an actual visual read.
+    # Editorial review applies to new notes. Workflow art has a separate global gate.
     number = RULE_ID.fullmatch(ident)
-    if number and int(number.group(1)) >= 54:
-        if note['attrs'].get('data-editorial-reviewed') != 'yes':
-            errors.append('尚未完成 rule-19 內文人工視讀：data-editorial-reviewed="yes"')
-        if needs_flow:
-            for fig in (f for f in note['figures'] if f['kind'] == 'workflow'):
-                a = fig['attrs']
-                style = a.get('data-visual-style')
-                if style not in ('generated-illustration', 'original-source', 'engineering-exception'):
-                    errors.append('流程圖缺少視覺類型；預設沿用 rule-24 生成圖解')
-                if a.get('data-style-reviewed') != 'yes':
-                    errors.append('尚未實際查看流程圖及核對母版')
-                if style == 'generated-illustration':
-                    if a.get('data-style-reference') != 'study-21,study-28':
-                        errors.append('生成圖解須使用已核定 study-21、study-28 母版')
-                    for im in fig['imgs']:
-                        if Path(urlsplit(im.get('src', '')).path).suffix.lower() not in ('.png', '.jpg', '.jpeg', '.webp'):
-                            errors.append('生成圖解應為實際生圖的點陣圖，禁止以 SVG 文字方框替代')
-                elif style in ('original-source', 'engineering-exception'):
-                    if not a.get('data-style-reason', '').strip():
-                        errors.append('原始技術圖或工程例外需註明原因')
+    if number and int(number.group(1)) >= 54 and note['attrs'].get('data-editorial-reviewed') != 'yes':
+        errors.append('尚未完成 rule-19 內文人工視讀：data-editorial-reviewed="yes"')
 
     if mode == 'none' and 'workflow' in kinds:
         errors.append('標示 data-workflow="none" 卻包含流程圖')
     return [f'{ident}: {error}' for error in errors]
 
+
+def check_workflow_styles(note, site_root, remote=False):
+    """Check every explicit workflow, including older figures outside the learning-notes menu."""
+    ident = note['id']
+    errors = []
+    for fig in note['figures']:
+        # Filename recognition catches accidentally unmarked legacy workflow files.
+        if fig['kind'] != 'workflow' and not any(
+                compile(r'(?:^|[-/])workflow(?:[-.]|$)', I).search(urlsplit(im.get('src', '')).path)
+                for im in fig['imgs']):
+            continue
+        a = fig['attrs']
+        style = a.get('data-visual-style')
+        if style not in ('generated-illustration', 'original-source', 'engineering-exception', 'legacy-illustration'):
+            errors.append(f'{ident}: 流程圖未按核定圖解母版驗收')
+            continue
+        if a.get('data-style-reviewed') != 'yes':
+            errors.append(f'{ident}: 尚未實際看圖核對母版')
+        if style == 'generated-illustration':
+            if a.get('data-style-reference') != 'study-21,study-28':
+                errors.append(f'{ident}: 生成圖解需以 study-21、study-28 已核定母版為準')
+            if len(fig['imgs']) != 1:
+                errors.append(f'{ident}: 一個流程圖 figure 僅能包含一張已審閱圖解')
+            for im in fig['imgs']:
+                if Path(urlsplit(im.get('src', '')).path).suffix.lower() not in ('.png', '.jpg', '.jpeg', '.webp'):
+                    errors.append(f'{ident}: 生成圖解不得以 SVG 或程式文字框替代')
+        elif not a.get('data-style-reason', '').strip():
+            errors.append(f'{ident}: 原始引用、工程或歷史圖解例外須說明原因')
+        if style == 'legacy-illustration' and not (
+           ident == 'rule-13' and len(fig['imgs']) == 1 and
+           fig['imgs'][0].get('src') == 'assets/grounding-dino-yolo-workflow.png' and
+           a.get('data-style-blob') == '76512a7e9a747ee2d6094be31f98e57c6dc1e695'):
+            errors.append(f'{ident}: 早期合格圖解例外僅限已驗收的固定舊圖，不得新增')
+        for im in fig['imgs']:
+            src = im.get('src', '')
+            failure = check_file(src, site_root, remote)
+            if failure:
+                errors.append(f'{ident}: {failure}: {src}')
+            if style in ('generated-illustration', 'legacy-illustration'):
+                blob = a.get('data-style-blob', '')
+                if not compile(r'^[a-f0-9]{40}$').fullmatch(blob):
+                    errors.append(f'{ident}: 缺少已目視驗收影像的固定 Git blob SHA')
+                parts = urlsplit(src)
+                if not parts.scheme and not parts.netloc and parts.path:
+                    path = site_root / unquote(parts.path.lstrip('/'))
+                    if path.is_file():
+                        data = path.read_bytes()
+                        got = sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
+                        if got != blob:
+                            errors.append(f'{ident}: 圖片內容已變動，需重新開圖驗收，不可沿用舊標記')
+                else:
+                    errors.append(f'{ident}: 生成圖解應存為可檢核的本地圖片')
+    return errors
 
 def main():
     cli = ArgumentParser(description=__doc__)
@@ -198,11 +233,17 @@ def main():
             errors.append(f'{ident}: 選單對應的 section 不存在')
         else:
             errors.extend(check_note(note, args.html.parent, args.remote))
+    # Global style scan cannot be skipped just because an old article is outside the current navigation group.
+    style_ids = args.section if args.section else list(parser.sections)
+    for ident in style_ids:
+        note = parser.sections.get(ident)
+        if note is not None:
+            errors.extend(check_workflow_styles(note, args.html.parent, args.remote))
     if errors:
         print('\n'.join('FAIL ' + error for error in errors))
         print(f'未通過：{len(errors)} 項缺失')
         return 1
-    print(f'PASS {len(ids)} 篇：來源／實證圖、流程圖、圖說、alt、圖片與新篇樣式／內文驗收標記均通過')
+    print(f'PASS {len(ids)} 篇：來源／實證圖、流程圖、圖說、alt、圖片、每篇流程圖樣式與已核定圖檔雜湊、新篇內文驗收標記均通過')
     return 0
 
 

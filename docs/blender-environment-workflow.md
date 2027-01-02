@@ -59,6 +59,6 @@ Ahad Hossin 原始影格：地面、建築、細節、植生、法線及深度 [
 
 ## 流程圖
 
-![依原影片整理的大型環境逐層建構與驗收流程。](assets/study-46-environment-workflow.svg)
+![依原影片整理的大型環境逐層建構與驗收流程。](assets/study-46-workflow-illustrated.png)
 
 依原影片整理的大型環境逐層建構與驗收流程。
