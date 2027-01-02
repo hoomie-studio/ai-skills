@@ -1,0 +1,5 @@
+improved: True | accepted on development set only
+lower_error_but_missing_points: False | coverage below gate
+regression: False | regression tests failed
+tiny_gain: False | insufficient error reduction
+PASS: synthetic metric gate, not physical SfM validation

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="455" viewBox="0 0 1120 455">
+<rect width="1120" height="455" fill="white"/>
+<g font-family="Noto Sans CJK TC, PingFang TC, sans-serif" fill="#1e2933">
+<text x="28" y="36" font-size="24" font-weight="bold">HL｜以 SfM 自主最佳化為例</text>
+<g fill="#f6f7f8" stroke="#a0a8b0" stroke-width="1.5"><rect x="28" y="74" width="244" height="104"/><rect x="300" y="74" width="244" height="104"/><rect x="572" y="74" width="244" height="104"/><rect x="844" y="74" width="244" height="104"/></g>
+<g font-size="19" font-weight="bold" text-anchor="middle"><text x="150" y="107">固定資料與目標</text><text x="422" y="107">Agent 產生版本</text><text x="694" y="107">CodeTester 執行</text><text x="966" y="107">CodeReviser 解讀</text></g>
+<g font-size="15" text-anchor="middle"><text x="150" y="135">照片、GCP、開發集</text><text x="150" y="155">固定資源與評估規則</text><text x="422" y="135">匹配、前處理、參數</text><text x="422" y="155">紀錄差異、Git 版本</text><text x="694" y="135">開發集誤差、完整度</text><text x="694" y="155">時間、日誌、失敗影像</text><text x="966" y="135">找原因、修正策略</text><text x="966" y="155">保留或回滾</text></g>
+<g stroke="#485e76" stroke-width="2" fill="none"><path d="M272 125H294m-7-6 7 6-7 6M544 125H566m-7-6 7 6-7 6M816 125H838m-7-6 7 6-7 6"/><path d="M966 178V219H422V185m-6 7 6-7 6 7"/></g>
+<text x="694" y="246" text-anchor="middle" font-size="17">每輪記錄失敗原因；依驗收門檻保留較佳且無退化的版本</text>
+<rect x="28" y="268" width="1060" height="70" fill="#e9eef2" stroke="#a0a8b0"/>
+<text x="47" y="295" font-size="19" font-weight="bold">停止條件</text><text x="47" y="320" font-size="16">固定試驗輪數、耗時或額度；達標／連續無改善即凍結最佳版本。</text>
+<rect x="28" y="354" width="1060" height="76" fill="#f7f7f7" stroke="#a0a8b0"/>
+<text x="47" y="384" font-size="19" font-weight="bold">獨立測試集｜只在最終評估時開封</text><text x="47" y="408" font-size="16">同一照片與控制點比較傳統預設、非 LLM 搜尋、HL；檢核點不得參與平差。</text>
+</g></svg>
