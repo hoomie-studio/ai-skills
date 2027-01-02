@@ -42,7 +42,7 @@ class Notes(HTMLParser):
         if self.current is None:
             return
         if tag == 'figure':
-            self.figure = {'kind': a.get('data-visual-kind', ''), 'imgs': [], 'caption': ''}
+            self.figure = {'kind': a.get('data-visual-kind', ''), 'imgs': [], 'caption': '', 'attrs': a}
             self.current['figures'].append(self.figure)
         elif tag == 'img':
             if self.figure is not None:
@@ -143,6 +143,30 @@ def check_note(note, site_root, remote=False):
         errors.append('缺少來源截圖或實際驗證結果（source/evidence）')
     if needs_flow and 'workflow' not in kinds:
         errors.append('缺少技術流程圖（workflow）')
+    # Newly published learning notes must use the confirmed style, not merely have an image.
+    # This is a lightweight procedural gate; the art/wording review still needs an actual visual read.
+    number = RULE_ID.fullmatch(ident)
+    if number and int(number.group(1)) >= 54:
+        if note['attrs'].get('data-editorial-reviewed') != 'yes':
+            errors.append('尚未完成 rule-19 內文人工視讀：data-editorial-reviewed="yes"')
+        if needs_flow:
+            for fig in (f for f in note['figures'] if f['kind'] == 'workflow'):
+                a = fig['attrs']
+                style = a.get('data-visual-style')
+                if style not in ('generated-illustration', 'original-source', 'engineering-exception'):
+                    errors.append('流程圖缺少視覺類型；預設沿用 rule-24 生成圖解')
+                if a.get('data-style-reviewed') != 'yes':
+                    errors.append('尚未實際查看流程圖及核對母版')
+                if style == 'generated-illustration':
+                    if a.get('data-style-reference') != 'study-21,study-28':
+                        errors.append('生成圖解須使用已核定 study-21、study-28 母版')
+                    for im in fig['imgs']:
+                        if Path(urlsplit(im.get('src', '')).path).suffix.lower() not in ('.png', '.jpg', '.jpeg', '.webp'):
+                            errors.append('生成圖解應為實際生圖的點陣圖，禁止以 SVG 文字方框替代')
+                elif style in ('original-source', 'engineering-exception'):
+                    if not a.get('data-style-reason', '').strip():
+                        errors.append('原始技術圖或工程例外需註明原因')
+
     if mode == 'none' and 'workflow' in kinds:
         errors.append('標示 data-workflow="none" 卻包含流程圖')
     return [f'{ident}: {error}' for error in errors]
@@ -178,7 +202,7 @@ def main():
         print('\n'.join('FAIL ' + error for error in errors))
         print(f'未通過：{len(errors)} 項缺失')
         return 1
-    print(f'PASS {len(ids)} 篇：來源或實證圖、必要流程圖、圖說、alt、本地圖片均通過')
+    print(f'PASS {len(ids)} 篇：來源／實證圖、流程圖、圖說、alt、圖片與新篇樣式／內文驗收標記均通過')
     return 0
 
 
