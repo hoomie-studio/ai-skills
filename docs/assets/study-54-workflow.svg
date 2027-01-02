@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="356" viewBox="0 0 1120 356">
+<rect width="1120" height="356" fill="#fff"/>
+<g font-family="Noto Sans CJK TC, PingFang TC, sans-serif" fill="#1e2732">
+<text x="26" y="35" font-size="23" font-weight="bold">Code Painter｜誤差驅動的程序式繪畫</text>
+<g fill="#f7f7f7" stroke="#a1a7ad" stroke-width="1.4"><rect x="26" y="72" width="182" height="106"/><rect x="247" y="72" width="182" height="106"/><rect x="468" y="72" width="182" height="106"/><rect x="689" y="72" width="182" height="106"/><rect x="910" y="72" width="182" height="106"/></g>
+<g font-size="18" font-weight="bold" text-anchor="middle"><text x="117" y="111">參考影像</text><text x="338" y="111">分析差異</text><text x="559" y="111">候選筆觸</text><text x="780" y="111">挑選與渲染</text><text x="1001" y="111">輸出作品</text></g>
+<g font-size="14" text-anchor="middle" fill="#454b55"><text x="117" y="142">照片／影片影格</text><text x="338" y="142">邊緣、細節、殘差</text><text x="559" y="142">顏色、形狀、位置</text><text x="780" y="142">更新畫布與程式碼</text><text x="1001" y="142">PNG／MP4／HTML</text></g>
+<g stroke="#45566a" stroke-width="2" fill="none"><path d="M208 125H240m-7-6 7 6-7 6M429 125H461m-7-6 7 6-7 6M650 125H682m-7-6 7 6-7 6M871 125H903m-7-6 7 6-7 6"/><path d="M780 178V216H338V185m-6 7 6-7 6 7"/></g>
+<text x="559" y="242" font-size="17" text-anchor="middle" fill="#34475a">重複評估目前畫布與原圖：由大色塊逐步補細筆觸</text>
+<rect x="26" y="268" width="1066" height="66" fill="#eef0f2"/>
+<text x="44" y="294" font-size="17" font-weight="bold">可選渲染分支</text><text x="44" y="317" font-size="15">普通繪畫：筆觸疊色　｜　3D 材質風格：高度、材質、方向資料 → WebGL 2 光照</text>
+</g></svg>
