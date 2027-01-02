@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 338" role="img" aria-label="Material scanner capture and reconstruction workflow">
+<rect width="960" height="338" fill="#fafafa"/>
+<g fill="#25354b" font-family="Arial,sans-serif"><text x="32" y="37" font-size="22" font-weight="bold">Portable material scanner — proposed build</text>
+<g font-size="15"><rect x="32" y="68" width="280" height="224" fill="#fff" stroke="#aeb7c2"/><rect x="340" y="68" width="280" height="224" fill="#fff" stroke="#aeb7c2"/><rect x="648" y="68" width="280" height="224" fill="#fff" stroke="#aeb7c2"/>
+<text x="50" y="94" font-weight="bold">01  Capture</text><text x="358" y="94" font-weight="bold">02  Calibrate and solve</text><text x="666" y="94" font-weight="bold">03  Material deliverables</text>
+<rect x="123" y="110" width="95" height="42" fill="#e1e5ea" stroke="#53657c"/><circle cx="170" cy="131" r="11" fill="#25354b"/><text x="136" y="169" font-size="12">Fixed camera</text>
+<path d="M65 189 L145 229 M277 189 L197 229" stroke="#aa8151" stroke-width="3"/><circle cx="65" cy="189" r="9" fill="#cf9c58"/><circle cx="277" cy="189" r="9" fill="#cf9c58"/><path d="M75 240 L265 240 L245 265 L95 265 Z" fill="#aab1b9" stroke="#53657c"/><text x="50" y="281" font-size="12">4–8 directions; fixed geometry</text>
+<text x="358" y="133">1. RAW / fixed exposure</text><text x="358" y="163">2. Scale + light calibration</text><text x="358" y="193">3. Align intensity images</text><text x="358" y="223">4. Least squares: I = Lg</text><text x="358" y="253">5. Mask invalid pixels</text>
+<rect x="666" y="115" width="102" height="58" fill="#8d8176"/><rect x="789" y="115" width="102" height="58" fill="#807fc4"/><rect x="666" y="196" width="102" height="58" fill="#a2a2a2"/><rect x="789" y="196" width="102" height="58" fill="#dedede"/>
+<text x="683" y="189" font-size="12">Albedo*</text><text x="808" y="189" font-size="12">Normal*</text><text x="683" y="270" font-size="12">Height†</text><text x="804" y="270" font-size="12">Roughness†</text>
+<path d="M316 181 H336 M624 181 H644" fill="none" stroke="#25354b" stroke-width="2"/><path d="M329 176 L336 181 L329 186 M637 176 L644 181 L637 186" stroke="#25354b" fill="none" stroke-width="2"/></g>
+<text x="32" y="319" font-size="12">* Calibrated estimate under model assumptions.  † Derived / separately measured; never claim as direct scan measurement.</text></g></svg>
