@@ -10,6 +10,12 @@
 
 參考：[React Flow 自訂節點](https://reactflow.dev/learn/customization/custom-nodes) · [連線驗證](https://reactflow.dev/examples/interaction/validation) · [ComfyUI 節點](https://docs.comfy.org/basic-concepts/nodes) · [ComfyUI 原始碼](https://github.com/Comfy-Org/ComfyUI)
 
+## 介面示意圖
+
+![影像處理節點平台介面示意](assets/study-56-interface-mockup.jpg)
+
+左欄拖放節點、上方串接流程、右欄調整選定節點的參數；下方固定五欄四列共二十張結果。這是生成的視覺概念，影像及輪廓為合成示意，不是實際處理結果。Agent 應以此版面和下面的功能規格為準。
+
 ## 交給本地 AI Agent 的實作提示詞
 
 > **任務**：建立一個供研究與實驗使用的本機影像處理節點平台。先讀既有專案與需求、展示介面 wireframe 及資料流供我確認，確認後再實作。參考 ComfyUI 的拖拉、端口連線、節點預覽、工作流存取，不照抄整體 UI。視覺沿用既有行事曆：簡單黑白灰、清楚細線、大格子、無漸層、無陰影、無裝飾性文字，使用繁體中文與台灣黑體。

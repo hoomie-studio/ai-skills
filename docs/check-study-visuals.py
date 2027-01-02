@@ -2,7 +2,7 @@
 """Quick visual QA: python3 check-study-visuals.py docs/index.html
 
 Checks learning-note navigation entries rule-43 onward. Mark each figure
-data-visual-kind="source", "evidence", or "workflow". Mark reference-only
+data-visual-kind="source", "evidence", "workflow", or "concept" (mockup; not evidence). Mark reference-only
 sections data-workflow="none"; for technical notes use "required".
 Optional --remote checks published image URLs in addition to local files.
 """
@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 NAV = compile(r'<strong\b[^>]*>\s*學習心得\s*</strong>\s*<ul\b[^>]*>(.*?)</ul>', I | S)
 RULE_ID = compile(r'rule-(\d+)$')
 FLOW = compile(r'workflow|工作流|流程|實作步驟|執行步驟|操作步驟', I)
-KINDS = {'source', 'evidence', 'workflow'}
+KINDS = {'source', 'evidence', 'workflow', 'concept'}
 
 
 class Notes(HTMLParser):
