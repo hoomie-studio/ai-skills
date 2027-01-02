@@ -45,3 +45,20 @@ Ahad Hossin（@ahadhossin404）的 [Blender Breakdown 原始影片](https://www.
 大型場景的視覺質感很大部分來自工作順序。鏡頭及空間尺度若還沒建立，後面再堆細節和濾鏡也不會有巨物感。逐層建構是把美術決策拆成可單獨檢查的工作，每個階段都能定位問題並回退，而不是將所有問題混到最後一張成品。
 
 參考：[Blender Render Passes](https://docs.blender.org/manual/en/latest/render/layers/passes.html)；[Distribute Points on Faces](https://docs.blender.org/manual/en/5.1/modeling/geometry_nodes/point/distribute_points_on_faces.html)；[Instance on Points](https://docs.blender.org/manual/en/5.0/modeling/geometry_nodes/instances/instance_on_points.html)
+
+
+## 圖像參考
+
+![Ahad Hossin 原始影格：地面、建築、細節、植生、法線及深度](assets/study-46-build-up-source.jpg)
+
+Ahad Hossin 原始影格：地面、建築、細節、植生、法線及深度 [來源](https://www.instagram.com/reel/DhqSxroO7MT/)
+
+![原始影格：天光、火光、霧與日光、最終調色](assets/study-46-lighting-source.jpg)
+
+原始影格：天光、火光、霧與日光、最終調色 [來源](https://www.instagram.com/reel/DhqSxroO7MT/)
+
+## 流程圖
+
+![依原影片整理的大型環境逐層建構與驗收流程。](assets/study-46-environment-workflow.svg)
+
+依原影片整理的大型環境逐層建構與驗收流程。

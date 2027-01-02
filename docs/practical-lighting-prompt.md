@@ -41,3 +41,16 @@
 畫面是否具有氣氛，要由真實燈光、材質和構圖共同決定。靜態照片用具體的光影語彙；3D 網頁則把同樣的語彙落成可以控制的實際參數。兩者是同一套美術規則的不同執行方式。
 
 參考：[Blender Light Objects](https://docs.blender.org/manual/en/latest/render/lights/light_object.html)；[Blender Glare Node](https://docs.blender.org/manual/en/5.0/compositing/types/filter/glare.html)
+
+
+## 圖像參考
+
+![Clipcat.app 原始影格：改光前後、2700 K 色溫與濕地反射](assets/study-45-lighting-source.jpg)
+
+Clipcat.app 原始影格：改光前後、2700 K 色溫與濕地反射 [來源](https://www.instagram.com/reel/DheAfi4O1o9/)
+
+## 流程圖
+
+![以同一機位逐項控制燈光和材質的實作流程。](assets/study-45-lighting-workflow.svg)
+
+以同一機位逐項控制燈光和材質的實作流程。

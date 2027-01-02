@@ -66,3 +66,16 @@
 這套技術不只適用服裝，對老街遮陽帆布、收攏布包、旗幟也有價值。既有模型的照片、固定點與支撐幾何先保留，再用物理模擬求鬆垂和皺褶，比用隨機曲面直接猜測更合理，且可以用量測和多視角複核。
 
 官方參考：[Blender Cloth Introduction](https://docs.blender.org/manual/en/latest/physics/cloth/introduction.html) · [Physical Properties](https://docs.blender.org/manual/en/latest/physics/cloth/settings/physical_properties.html) · [Collision](https://docs.blender.org/manual/en/5.3/physics/cloth/settings/collisions.html) · [Cache](https://docs.blender.org/manual/en/latest/physics/cloth/settings/cache.html)
+
+
+## 圖像參考
+
+![Blender 4.3.2 實測：不同碰撞高度的第 50 幀網格與中央剖面，Z 向放大。](assets/rule47-cloth-test.png)
+
+Blender 4.3.2 實測：不同碰撞高度的第 50 幀網格與中央剖面，Z 向放大。 [來源](cloth-sim-pinned-test.py)
+
+## 流程圖
+
+![布料物理建模：從網格與邊界條件到模擬驗收。](assets/rule47-cloth-workflow.svg)
+
+布料物理建模：從網格與邊界條件到模擬驗收。

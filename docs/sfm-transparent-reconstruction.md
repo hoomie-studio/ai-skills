@@ -41,3 +41,16 @@ Saad（@saad_i_55）在 [Threads 原始案例](https://www.threads.com/@saad_i_5
 AI Agent 的研究價值是判斷何時轉換策略，並用可量測的幾何約束處理 SfM/MVS 的弱點。對玻璃帷幕等弱紋理區域，可以借鑑先利用周圍可靠特徵定位，再改用輪廓或結構線作補充；真實精度仍須另外檢核。
 
 參考：[COLMAP 官方教程](https://colmap.github.io/tutorial.html)；Laurentini, A. (1994). The visual hull concept for silhouette-based image understanding. IEEE TPAMI, 16(2), 150–162. [DOI](https://doi.org/10.1109/34.273735)
+
+
+## 圖像參考
+
+![Saad 原始影片封面：透明水瓶與 14 張照片](assets/study-44-case.jpg)
+
+Saad 原始影片封面：透明水瓶與 14 張照片 [來源](https://www.threads.com/@saad_i_55/post/DhrejCwDwnN)
+
+## 流程圖
+
+![SfM 相機定位與多視角輪廓約束的建議流程。](assets/study-44-workflow.png)
+
+SfM 相機定位與多視角輪廓約束的建議流程。

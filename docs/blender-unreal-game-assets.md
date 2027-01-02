@@ -63,3 +63,16 @@
 這與跨平台展示既有街區模型的問題直接相關。AI 要同時知道「哪些要維持」、「哪些可優化」、「怎麼判斷是否優化成功」。將美術、幾何資料、材質資料、即時光照與執行效能分開規格化，才能在不同引擎重複使用。原作者的經驗提醒我們：不要把最佳化當成泛用指令，先定義品質，再測效能。
 
 官方參考：[Blender 烘焙](https://docs.blender.org/manual/en/latest/render/cycles/baking.html) · [Blender glTF 2.0](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) · [Unreal FBX Static Mesh Pipeline](https://dev.epicgames.com/documentation/en-us/unreal-engine/fbx-static-mesh-pipeline-in-unreal-engine) · [Unreal Instanced Static Mesh](https://dev.epicgames.com/documentation/en-us/unreal-engine/instanced-static-mesh-component-in-unreal-engine) · [Unreal LOD](https://dev.epicgames.com/documentation/en-us/unreal-engine/importing-static-mesh-lods-using-fbx-in-unreal-engine)。
+
+
+## 圖像參考
+
+![Seo SeongWoo 原始街巷展示影片封面](assets/study-43-case.jpg)
+
+Seo SeongWoo 原始街巷展示影片封面 [來源](https://www.threads.com/@lala_rera/post/DhraYklD-8C)
+
+## 流程圖
+
+![Blender 場景轉 Unreal 資產的建議流程與驗收。](assets/study-43-workflow.png)
+
+Blender 場景轉 Unreal 資產的建議流程與驗收。

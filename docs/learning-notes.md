@@ -25,3 +25,10 @@ Lauren Tan 是 pstack 的作者。她曾經花很多時間盯著 Agent 寫程式
 她給 Agent 的任務包含驗收。以網站為例，Agent 改完選單後，要自己點開每個入口，確認進到正確頁面。如果測試失敗，就修到通過才交付。這樣人才能放心離開電腦。
 
 [Agent 自主驗收](index.html#rule-15)
+
+
+## 發布前圖片檢核（必做）
+
+- 每篇至少一張對應內容的原始截圖、原圖或實際成果，標明來源；網站整理使用實際頁面截圖。
+- 技術工作流加一張簡潔流程圖，純網站收藏可以省略。HTML figure 標 `data-visual-kind="source"`、`evidence` 或 `workflow`，section 標 `data-workflow="required"` 或 `none`。
+- 發布前執行 `python3 docs/check-study-visuals.py docs/index.html`；若只檢查單篇，可加 `--section rule-XX`。檢核失敗先修正再發布；發布後核對新頁圖片載入。保持快速，主要時間用於撰寫與研究。

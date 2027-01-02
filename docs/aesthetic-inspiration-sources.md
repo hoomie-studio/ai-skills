@@ -52,3 +52,26 @@ Max（@maxstudio.biz）於 2026-12-09 發布[原始影片](https://www.instagram
 ## 心得
 
 AI 的美學可以經由參考選擇、拆解與實作驗收建立一致性。參考資料庫應由有依據的作品與清楚的設計決策構成，而不是一大堆未分類的截圖。
+
+
+## 圖像參考
+
+![Booooooom：藝術與攝影策展。](assets/50-booooooom.jpg)
+
+Booooooom：藝術與攝影策展。 [來源](https://www.booooooom.com/)
+
+![It's Nice That：視覺文化與設計媒體。](assets/50-itsnicethat.jpg)
+
+It's Nice That：視覺文化與設計媒體。 [來源](https://www.itsnicethat.com/)
+
+![Designspiration：配色及情緒板。](assets/50-designspiration.jpg)
+
+Designspiration：配色及情緒板。 [來源](https://www.designspiration.com/)
+
+![Short of the Week：短片策展首頁。](assets/50-shortoftheweek.jpg)
+
+Short of the Week：短片策展首頁。 [來源](https://www.shortoftheweek.com/)
+
+![Godly：網頁與介面案例。](assets/50-godly.jpg)
+
+Godly：網頁與介面案例。 [來源](https://godly.design/sites/)

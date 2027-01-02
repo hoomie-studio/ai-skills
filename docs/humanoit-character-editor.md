@@ -89,3 +89,20 @@ Humanoit 把身形／臉部控制、髮絲梳理、2D 裁片服裝、布料模�
 真正值得借鏡的是「模型本身有可控制參數，AI 操作這些參數並取得客觀回饋」。可以將同樣的設計概念用於建物 BIM 或參數化街景：先建立結構及資產資料，再讓 AI 依參考圖修改特定部件，紀錄幾何差異，保存候選並逐項驗收。如此才有機會把生成式 AI 的視覺理解轉成可修改、可回退、可精確檢核的三維工作流程。
 
 官方文件：[Local setup](https://github.com/azakhary/humanoit/blob/main/docs/local-setup.md) · [Companion](https://github.com/azakhary/humanoit/blob/main/docs/companion.md) · [MCP architecture](https://github.com/azakhary/humanoit/blob/main/docs/browser-and-mcp.md) · [Licenses](https://github.com/azakhary/humanoit/blob/main/LICENSES.md) · [Game engine material guide](https://github.com/azakhary/humanoit/blob/main/docs/game-engines.md)
+
+
+## 圖像參考
+
+![Humanoit 官方編輯器畫面，Avetis Zakharyan；原始文件圖，本次未安裝軟體。](assets/rule48-official-preview.jpg)
+
+Humanoit 官方編輯器畫面，Avetis Zakharyan；原始文件圖，本次未安裝軟體。 [來源](https://github.com/azakhary/humanoit/blob/main/docs/images/editor.webp)
+
+![原始 morph.js 函式的合成頂點實測；只驗證加權位移。](assets/rule48-morph-test.svg)
+
+原始 morph.js 函式的合成頂點實測；只驗證加權位移。 [來源](https://github.com/azakhary/humanoit)
+
+## 流程圖
+
+![依官方文件整理的參數化人物建模及本機 Agent 工作流。](assets/rule48-humanoit-workflow.svg)
+
+依官方文件整理的參數化人物建模及本機 Agent 工作流。

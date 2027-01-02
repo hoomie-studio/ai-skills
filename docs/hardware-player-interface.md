@@ -55,3 +55,16 @@
 - [Teenage Engineering EP/BC–1 官方產品頁](https://teenage.engineering/products/bc-1)
 - [Teenage Engineering EP–136 官方產品頁](https://teenage.engineering/products/ep-136)
 - [EP–136 官方操作手冊](https://teenage.engineering/guides/ep-136)
+
+
+## 圖像參考
+
+![@by_leonism 原始影片影格：CD、混音旋鈕、推桿和讀值。](assets/study-49-player.jpg)
+
+@by_leonism 原始影片影格：CD、混音旋鈕、推桿和讀值。 [來源](https://www.threads.com/@by_leonism/post/DhqXaSOkqB7)
+
+## 流程圖
+
+![播放器原創實作建議：播放狀態機、音訊節點與畫面同步。](assets/study-49-workflow.png)
+
+播放器原創實作建議：播放狀態機、音訊節點與畫面同步。
